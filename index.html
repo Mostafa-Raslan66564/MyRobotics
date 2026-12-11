@@ -116,9 +116,28 @@
   .dbar i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .2s,background .2s}
   .dist b{min-width:64px;text-align:center;direction:ltr}
   h3.sub{font-size:13px;margin:14px 0 4px;color:var(--txt)}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#1c2433;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:14px;z-index:99;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.28);line-height:1.7}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.warn{background:#b97800}.toast.bad{background:var(--bad)}
+  .alertbar{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;width:min(92vw,520px);pointer-events:none}
+  .alertbar:empty{display:none}
+  .alertbar div{background:var(--bad);color:#fff;padding:10px 14px;border-radius:12px;font-weight:800;text-align:center;box-shadow:0 8px 24px rgba(236,77,91,.4)}
+  .banner{padding:11px 14px;border-radius:12px;font-size:13px;line-height:1.9;margin:10px 0;background:#fff4dc;color:#8a5a00}
+  .banner.ok{background:var(--ok-soft);color:#0b6e4a}.banner.bad{background:var(--bad-soft);color:#a3202c}.banner.info{background:var(--acc-soft);color:#2a4bb5}
+  .banner:empty{display:none}
+  .pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:10px 0}
+  .pins label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:4px;font-weight:700}
+  .pins select,.pins input{width:100%}
+  .tbtn{display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fbfcff}
+  @media(max-width:560px){.tbtn{grid-template-columns:1fr}}
+  .tbtn button{padding:18px 10px;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none}
+  .tbtn button.hot{background:var(--warn);color:#fff}
 </style>
 </head>
 <body>
+<div class="alertbar" id="alertBar"></div>
+<div class="toast" id="toast"></div>
 <header>
   <h1>🚗 سيارة التحكم الذكي</h1>
   <div class="hchips">
@@ -127,6 +146,7 @@
   </div>
   <nav class="tabs">
     <button class="tab on" data-t="app">التحكم</button>
+    <button class="tab" data-t="set">⚙️ التوصيل</button>
     <button class="tab" data-t="ino">كود الأردوينو</button>
     <button class="tab" data-t="wire">✅ تشيك التوصيل</button>
     <button class="tab" data-t="help">المساعدة</button>
@@ -139,6 +159,7 @@
  <div class="grid">
   <div class="col">
    <div class="card">
+     <div class="banner hide" id="calBanner"></div>
      <div class="seg" id="modes">
        <button data-m="head" class="on">🙂 راس</button>
        <button data-m="hand">✋ يد</button>
@@ -193,15 +214,12 @@
    <div class="card">
      <h2>🔌 الاتصال بالسيارة</h2>
      <div class="row">
-       <select id="ttype" data-p style="flex:1">
-         <option value="com">بلوتوث HC-05/06 — منفذ COM</option>
-         <option value="rfcomm">بلوتوث HC-05/06 — RFCOMM مباشر (Chrome 117+)</option>
-         <option value="ble">BLE — HM-10 / AT-09</option>
-       </select>
+       <span class="hint" style="flex:1;margin:0">بلوتوث HC-05/06 عبر منفذ COM (Chrome أو Edge على اللابتوب)</span>
        <select id="baud" data-p><option>9600</option><option>38400</option><option>115200</option></select>
      </div>
-     <button class="b" id="btnConn" style="width:100%">🔌 اتصل</button>
-     <div class="hint" id="connInfo" style="margin-top:8px">غير متصل. اقرأ تبويب «التوصيل والمساعدة» أول مرة.</div>
+     <button class="b" id="btnConn" style="width:100%">🔌 اتصل (اختر المنفذ)</button>
+     <label class="ck" style="margin-top:10px"><input type="checkbox" id="autoconn" data-p checked> اتصال تلقائي — يتصل لحاله عند فتح الصفحة وإذا انقطع</label>
+     <div class="hint" id="connInfo" style="margin-top:8px">غير متصل. أول مرة بس: اضغط «اتصل» واختر منفذ HC-05، بعدها بيتصل لحاله.</div>
    </div>
 
    <div class="card">
@@ -213,6 +231,7 @@
      <div class="sl"><span class="n">سرعة المشي</span><input type="range" id="vmax" data-p min="10" max="100" step="1" value="70" data-suf="%"><output></output></div>
      <div class="sl"><span class="n">سرعة الدوران</span><input type="range" id="tmax" data-p min="10" max="100" step="1" value="60" data-suf="%"><output></output></div>
      <label class="ck"><input type="checkbox" id="prop" data-p> سرعة تناسبية — كل ما تميل/تبعد أكثر تسرع أكثر</label>
+     <div class="hint" id="limHint" style="margin-top:8px"></div>
      <div class="presets">
        <button class="b sec" data-sp="30">🐢 هادي</button>
        <button class="b sec" data-sp="60">🚗 عادي</button>
@@ -251,15 +270,55 @@
  <div class="card" style="margin-top:16px"><h2>السجل</h2><div id="log"></div></div>
 </section>
 
+<!-- ================= SETTINGS ================= -->
+<section id="t-set" class="hide">
+  <div class="card">
+    <h2>⚙️ 1) أرجل الدرايفر والحساسات — اختر رقم الرجل اللي وصّلت عليها كل سلك</h2>
+    <p class="hint">أي تغيير بيروح للسيارة فوراً — <b>بدون ما ترفع كود جديد</b>. الأرقام (D6، A0…) هي المطبوعة على بورد الأردوينو. D10 وD11 محجوزين للبلوتوث، وENA/ENB لازم يكونوا على رجل PWM (D3 أو D5 أو D6 أو D9).</p>
+    <h3 class="sub">أرجل درايفر المحركات L298N</h3>
+    <div class="pins" id="pinsDrv"></div>
+    <h3 class="sub">حساسات المسافة HC-SR04</h3>
+    <div class="row">
+      <select id="g-sens" data-p>
+        <option value="none">بدون حساسات</option>
+        <option value="front">حساس أمامي بس</option>
+        <option value="rear">حساس خلفي بس</option>
+        <option value="both" selected>أمامي + خلفي</option>
+      </select>
+    </div>
+    <div class="pins" id="pinsSens"></div>
+    <div class="pins">
+      <label>🛑 مسافة الوقوف (سم)<input type="number" id="g-stop" data-p value="15" min="5" max="200"></label>
+      <label>🐢 مسافة التبطيء (سم)<input type="number" id="g-slow" data-p value="30" min="5" max="300"></label>
+      <label>🛡️ أقصى سرعة آمنة للموتورات %<input type="number" id="g-limit" data-p value="85" min="40" max="100"></label>
+    </div>
+    <div class="hint">
+      • حاجز <b>أمامي</b> أقرب من مسافة الوقوف ← السيارة ما بتتقدّم (وبتقدر ترجع). حاجز <b>خلفي</b> ← ما بترجع (وبتقدر تتقدّم). وبيطلع تنبيه أحمر + صوت على الشاشة.<br>
+      • قبل الوقوف بمسافة التبطيء بتمشي بنص السرعة.<br>
+      • إذا حاولت ترفع السرعة فوق «أقصى سرعة آمنة» التطبيق بينبهك وبيخفّضها لحاله (حماية للموتورات).
+    </div>
+    <div class="banner" id="pinIssues"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>🧪 2) معايرة العجلات — اضغط واستمر بالضغط على كل زر وشوف شو بصير</h2>
+    <div class="banner info">
+      <b>الطريقة:</b> ارفع السيارة عن الأرض ← اضغط <b>واستمر بالضغط</b> على زر IN1 ← شوف أي عجلة بتدور وبأي اتجاه ← اختر من القائمة جنب الزر شو شفت ← كرّر مع IN2 وIN3 وIN4.<br>
+      «يمين / يسار» = من وجهة نظر السيارة (كأنك واقف وراها وبتناظر لقدّام). «لقدّام» = باتجاه الحساس الأمامي. التطبيق بيحسب لحاله أي سلك لأي عجلة، فما بتحتاج تعكس شي.
+    </div>
+    <div id="calBtns"></div>
+    <div class="banner" id="calResult"></div>
+    <div class="row"><button class="b sec" id="calReset">↺ تصفير الاختيارات</button></div>
+  </div>
+</section>
+
 <!-- ================= ARDUINO ================= -->
 <section id="t-ino" class="hide">
   <div class="card">
     <h2>⚙️ مولّد كود Arduino — غيّر القيم والكود بيتحدّث لحاله</h2>
-    <div class="hint" style="margin-bottom:8px">نوع الحساسات (أمامي / خلفي / الاتنين) بتختاره من تبويب «✅ تشيك التوصيل» والكود بيتغيّر لحاله.</div>
+    <div class="hint" style="margin-bottom:8px">أرجل المحركات والحساسات ومسافة الوقوف وحد السرعة بتنضبط من تبويب «⚙️ التوصيل» <b>بدون رفع كود جديد</b>. هون بس الإعدادات الثابتة بالكود (أرجل البلوتوث وسرعة الاتصال…) — ارفع الكود مرة وحدة.</div>
     <div class="fgrid" id="fgrid"></div>
     <div class="opts" style="margin-bottom:8px">
-      <label class="ck"><input type="checkbox" id="g-invR" data-p> عكس المحرك الأيمن</label>
-      <label class="ck"><input type="checkbox" id="g-invL" data-p> عكس المحرك الأيسر</label>
       <label class="ck"><input type="checkbox" id="g-usb" data-p> وضع اختبار عبر كيبل USB (بدون بلوتوث)</label>
     </div>
     <div class="row">
@@ -313,20 +372,13 @@
 
       <div class="card">
         <h2 style="display:flex;justify-content:space-between;align-items:center">📡 حساسات المسافة (HC-SR04) <span class="cnt" id="cntSens">—</span></h2>
-        <div class="row">
-          <select id="g-sens" data-p>
-            <option value="none">بدون حساسات</option>
-            <option value="front">حساس أمامي</option>
-            <option value="rear">حساس خلفي</option>
-            <option value="both">أمامي + خلفي</option>
-          </select>
-        </div>
+        <div class="hint">نوع الحساسات (أمامي / خلفي / الاتنين) ومسافة الوقوف بتحددها من تبويب «⚙️ التوصيل».</div>
         <div class="hint hide" id="sensNone">ما في حساسات: السيارة بتمشي بدون حماية من الحواجز.</div>
         <div id="svgF" class="hide"><h3 class="sub">الحساس الأمامي — قراءة حية: <b class="dF">—</b></h3><div id="dgF"></div></div>
         <div id="svgR" class="hide"><h3 class="sub">الحساس الخلفي — قراءة حية: <b class="dR">—</b></h3><div id="dgR"></div></div>
         <div class="chk-list" id="lstSens"></div>
         <div class="row" style="margin-top:10px"><button class="b sec" data-reset="sens">↺ تصفير</button></div>
-        <div class="hint">بعد التوصيل والاتصال: قرّب إيدك من الحساس وشوف الرقم الحي فوق بيتغيّر. الأردوينو بيوقف بنفس الاتجاه إذا الحاجز أقرب من «مسافة الوقوف» (تحددها بتبويب الكود)، وبيبطّئ لنص السرعة قبلها.</div>
+        <div class="hint">بعد التوصيل والاتصال: قرّب إيدك من الحساس وشوف الرقم الحي فوق بيتغيّر. الأردوينو بيوقف بنفس الاتجاه إذا الحاجز أقرب من «مسافة الوقوف» (تحددها بتبويب ⚙️ التوصيل)، وبيبطّئ لنص السرعة قبلها.</div>
       </div>
     </div>
   </div>
@@ -337,12 +389,12 @@
   <div class="card hint">
     <h2>خطوات التشغيل</h2>
     <ol>
-      <li>من تبويب «كود الأردوينو» انسخ الكود وارفعه على الـ UNO (افصل سلكي HC-05 من D10/D11 وقت الرفع).</li>
-      <li>وصّل الموديول: <b>VCC→5V، GND→GND، TXD→D10، RXD→D11 عبر مقسم جهد</b> (1kΩ من D11 للـ RXD، و2kΩ من الـ RXD للـ GND). التوصيل الكامل بالجدول في تبويب الكود.</li>
-      <li>على اللابتوب: Bluetooth Settings ← Pair مع <b>HC-05</b> (كلمة السر <b>1234</b> أو <b>0000</b>).</li>
-      <li>افتح الملف بـ <b>Chrome أو Edge</b>. اضغط «شغّل الكاميرا» ثم «معايرة» وانظر للمنتصف.</li>
-      <li>اضغط «اتصل» واختر منفذ HC-05 (على ويندوز مثلاً <i>Standard Serial over Bluetooth - COM5</i>).</li>
-      <li>اضغط <b>«ابدأ القيادة»</b> (الزر الأخضر)، وحرّك راسك/يدك. Space أو Esc = وقوف فوري.</li>
+      <li>من تبويب «كود الأردوينو» انسخ الكود وارفعه على الـ UNO <b>مرة وحدة</b> (افصل سلك D10/D11 وقت الرفع). بعدها كل الأرجل بتنضبط من التطبيق.</li>
+      <li>وصّل الـ HC-05: <b>VCC→5V، GND→GND، TXD→D10، RXD→D11 عبر مقسم جهد</b> (1kΩ ثم 2kΩ للأرضي).</li>
+      <li>على اللابتوب: Bluetooth Settings ← Pair مع <b>HC-05</b> (كلمة السر <b>1234</b> أو <b>0000</b>). ويندوز بيعمل منفذين COM — اللي تستعمله هو «Outgoing» (الصادر).</li>
+      <li>افتح الملف بـ <b>Chrome أو Edge</b>، اضغط «اتصل» واختر منفذ HC-05. <b>أول مرة بس</b> — بعدها بيتصل لحاله عند فتح الصفحة وإذا انقطع.</li>
+      <li>تبويب <b>⚙️ التوصيل</b>: اختر رقم الرجل لكل سلك (IN1…IN4، ENA، ENB، الحساسات)، وبعدين <b>عاير العجلات</b> بالأزرار الأربعة (ارفع السيارة عن الأرض).</li>
+      <li>ارجع لتبويب التحكم، شغّل الكاميرا، واضغط <b>«ابدأ القيادة»</b>. Space أو Esc = وقوف فوري.</li>
     </ol>
     <h2>أنماط التحكم</h2>
     <ul>
@@ -360,16 +412,16 @@
     </ul>
     <h2>سلامة</h2>
     <ul>
-      <li>ما في حركة قبل ما تضغط «ابدأ القيادة».</li>
-      <li>إذا اختفى الوجه/اليد/الشي، أو سكّرت التبويب، أو انقطع الاتصال → وقوف تلقائي (والأردوينو بيوقف لحاله إذا ما وصل أمر خلال <code>TIMEOUT_MS</code>).</li>
+      <li>ما في حركة قبل ما تضغط «ابدأ القيادة»، ولازم تكون المعايرة كاملة.</li>
+      <li>إذا اختفى الوجه/اليد/الشي، أو سكّرت التبويب، أو انقطع الاتصال → وقوف تلقائي (والأردوينو بيوقف لحاله إذا ما وصل أمر خلال <code>TIMEOUT_MS</code>). عند الانقطاع التطبيق بيعيد الاتصال لحاله بس <b>القيادة بتضل متوقفة</b> لحد ما تضغط «ابدأ القيادة».</li>
+      <li><b>الحساسات:</b> حاجز أمامي أقرب من «مسافة الوقوف» ← ما بتتقدّم؛ حاجز خلفي ← ما بترجع. بيطلع تنبيه أحمر وصوت على الشاشة، والحماية شغّالة بالأردوينو نفسه حتى لو التطبيق تعطّل.</li>
+      <li><b>حد السرعة:</b> إذا رفعت السرعة فوق «أقصى سرعة آمنة» (الافتراضي 85%) التطبيق بينبّهك وبيخفّضها لحاله لحماية الموتورات.</li>
     </ul>
     <h2>ملاحظات عن الاتصال</h2>
     <ul>
-      <li>الـ HC-05/06 بلوتوث كلاسيك: بيشتغل مع Chrome/Edge على الكمبيوتر، وغالباً على أندرويد جرّب خيار «RFCOMM مباشر». <b>آيفون ما بيدعم.</b></li>
-      <li>أضمن حل للتليفون: بدّل الموديول بـ <b>HM-10 (BLE)</b> واختر «BLE» (نفس كود الأردوينو بدون تعديل).</li>
-      <li>للتليفون لازم تفتح الصفحة من رابط <b>HTTPS</b> (مثلاً ارفعها على GitHub Pages أو Netlify Drop) لأن الكاميرا والبلوتوث بيحتاجوا اتصال آمن.</li>
-      <li>نماذج التتبع (راس/يد) بتتحمّل من الإنترنت أول ما تشغّل النمط، فلازم النت شغّال على الجهاز.</li>
-      <li>إذا يمين/يسار أو أمام/خلف معكوسين استعمل خيارات العكس. وإذا محرك بيلف معكوس استعمل «عكس المحرك» في كود الأردوينو.</li>
+      <li>الـ HC-05/06 بلوتوث كلاسيك: بيشتغل مع Chrome/Edge على الكمبيوتر عبر منفذ COM. إذا الاتصال التلقائي ما اشتغل بعد إعادة فتح الصفحة، افتحها عبر <code>localhost</code> (مثلاً <code>python -m http.server</code>) بدل فتح الملف مباشرة، لأن كروم ممكن ما يتذكر إذن المنفذ لملفات file://.</li>
+      <li>نماذج التتبع (راس/يد) بتتحمّل من الإنترنت أول ما تشغّل النمط، فلازم النت شغّال.</li>
+      <li>إذا يمين/يسار أو أمام/خلف معكوسين بالتحكم استعمل خيارات العكس بتبويب التحكم. أما اتجاه العجلات فبتضبطه المعايرة لحالها.</li>
     </ul>
   </div>
 </section>
@@ -381,108 +433,90 @@ const clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
 const logEl=$("log");
 function log(m){ logEl.textContent+=m+"\n"; if(logEl.textContent.length>8000) logEl.textContent=logEl.textContent.slice(-5000); logEl.scrollTop=logEl.scrollHeight; }
 
-/* ===================== Arduino code generator ===================== */
+/* ===================== settings fields + Arduino code generator ===================== */
+// ثوابت بالكود (إذا تغيّرت لازم ترفع الكود من جديد)
 const GF=[["baud","سرعة البلوتوث (baud)",9600],["rx","RX (من TXD)",10],["tx","TX (إلى RXD)",11],
-  ["ena","ENA (PWM)",5],["in1","IN1",6],["in2","IN2",7],["enb","ENB (PWM)",3],["in3","IN3",8],["in4","IN4",9],
-  ["v","سرعة المشي الافتراضية %",70],["t","سرعة الدوران الافتراضية %",60],["min","MIN_PWM",70],["to","مهلة الأمان (ms)",800],["ramp","نعومة التسارع RAMP",12],["ft","TRIG أمامي (A0=14)",14],["fe","ECHO أمامي (A1=15)",15],["rt","TRIG خلفي (A2=16)",16],["re","ECHO خلفي (A3=17)",17],["stop","مسافة الوقوف cm",20],["slow","مسافة التبطيء cm",40]];
+  ["v","سرعة المشي الافتراضية %",70],["t","سرعة الدوران الافتراضية %",60],["min","MIN_PWM",70],["to","مهلة الأمان (ms)",800],["ramp","نعومة التسارع RAMP",12]];
+// أرجل بتنضبط من التطبيق مباشرة (بدون رفع كود)
+const PF=[["in1","IN1",6,"drv"],["in2","IN2",7,"drv"],["in3","IN3",8,"drv"],["in4","IN4",9,"drv"],
+  ["ena","ENA (لازم PWM)",5,"drv"],["enb","ENB (لازم PWM)",3,"drv"],
+  ["ft","أمامي TRIG",14,"sens"],["fe","أمامي ECHO",15,"sens"],["rt","خلفي TRIG",16,"sens"],["re","خلفي ECHO",17,"sens"]];
+const PWM_PINS=[3,5,6,9,10,11];
+const ROLE_OPT=[["","— اختر شو شفت —"],["RF","العجلة اليمين ← لقدّام"],["RB","العجلة اليمين ← لورا"],["LF","العجلة اليسار ← لقدّام"],["LB","العجلة اليسار ← لورا"],["NONE","ما تحرّكت ولا عجلة"]];
+const ROLE_NAME={RF:"اليمين لقدّام",RB:"اليمين لورا",LF:"اليسار لقدّام",LB:"اليسار لورا"};
+
 $("fgrid").innerHTML=GF.map(([k,l,d])=>`<label>${l}<input type="number" id="g-${k}" data-p value="${d}"></label>`).join("");
+const pinOpts=d=>{ let o=""; for(let n=2;n<=19;n++) o+=`<option value="${n}"${n===d?" selected":""}>${pinName(n)}</option>`; return o; };
+["drv","sens"].forEach(g=>{
+  $(g==="drv"?"pinsDrv":"pinsSens").innerHTML=PF.filter(p=>p[3]===g).map(([k,l,d])=>`<label>${l}<select id="g-${k}" data-p>${pinOpts(d)}</select></label>`).join("");
+});
+$("calBtns").innerHTML=[1,2,3,4].map(i=>`<div class="tbtn"><button class="b" data-z="${i}" id="zb${i}">IN${i}</button><div><select id="lab${i}" data-p style="width:100%">${ROLE_OPT.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select><div class="hint" id="zh${i}" style="margin-top:4px"></div></div></div>`).join("");
 
 function cfg(){
-  const c={}; GF.forEach(([k,,d])=>{ const n=parseInt($("g-"+k).value); c[k]=isNaN(n)?d:n; });
-  c.sens=$("g-sens").value; c.invR=$("g-invR").checked; c.invL=$("g-invL").checked; c.usb=$("g-usb").checked; return c;
+  const c={};
+  GF.concat(PF).forEach(([k,,d])=>{ const n=parseInt($("g-"+k).value); c[k]=isNaN(n)?d:n; });
+  c.stop=parseInt($("g-stop").value)||15;
+  c.slow=Math.max(c.stop,parseInt($("g-slow").value)||30);
+  c.limit=Math.min(100,Math.max(40,parseInt($("g-limit").value)||85));
+  c.sens=$("g-sens").value; c.usb=$("g-usb").checked; return c;
 }
 function genIno(c){
-const useF=c.sens==="front"||c.sens==="both", useR=c.sens==="rear"||c.sens==="both", sensOn=useF||useR;
 const link=c.usb
  ? "#define LINK Serial   // وضع الاختبار عبر كيبل USB (افتح Serial Monitor)"
  : `#include <SoftwareSerial.h>
 SoftwareSerial bt(${c.rx}, ${c.tx});   // RX=${c.rx} (من TXD للموديول) ، TX=${c.tx} (إلى RXD عبر مقسم جهد)
 #define LINK bt`;
-const fBlk=`    int d = readCm(F_TRIG, F_ECHO);
-    distF = d;
-    if (d < STOP_CM) { if (nearF < 3) nearF++; } else nearF = 0;
-    bool bf = (nearF >= 2), sf = (d < SLOW_CM);
-    if (bf != blockF || sf != slowF) changed = true;
-    blockF = bf; slowF = sf;`;
-const rBlk=fBlk.replace(/F_TRIG/g,"R_TRIG").replace(/F_ECHO/g,"R_ECHO").replace(/distF/g,"distR").replace(/nearF/g,"nearR").replace(/blockF/g,"blockB").replace(/slowF/g,"slowB").replace(/bf/g,"br").replace(/sf/g,"sr");
-const sensDecl=sensOn?`
-// ---------- حساسات المسافة HC-SR04 ----------
-${useF?`const int F_TRIG = ${c.ft}, F_ECHO = ${c.fe};   // الحساس الأمامي
-`:""}${useR?`const int R_TRIG = ${c.rt}, R_ECHO = ${c.re};   // الحساس الخلفي
-`:""}const int STOP_CM = ${c.stop};   // حاجز أقرب من هيك = وقوف (بنفس الاتجاه بس)
-const int SLOW_CM = ${c.slow};   // حاجز أقرب من هيك = نص السرعة
-int  distF = 999, distR = 999;   // 999 = ما في حاجز
-byte nearF = 0, nearR = 0;
-unsigned long lastSense = 0, lastTelem = 0;
-bool senseTurn = false;
-`:"";
-const sensFns=sensOn?`
-int readCm(int trig, int echo) {
-  digitalWrite(trig, LOW);  delayMicroseconds(3);
-  digitalWrite(trig, HIGH); delayMicroseconds(10);
-  digitalWrite(trig, LOW);
-  unsigned long d = pulseIn(echo, HIGH, 15000);   // مهلة 15ms ≈ 2.5 متر
-  if (d == 0) return 999;
-  return (int)(d / 58);
-}
-
-void updateSensors(unsigned long now) {
-  if (now - lastSense < 60) return;
-  lastSense = now;
-  bool changed = false;
-${useF&&useR?`  if (senseTurn) {
-${fBlk}
-  } else {
-${rBlk}
-  }
-  senseTurn = !senseTurn;`:useF?`  {
-${fBlk}
-  }`:`  {
-${rBlk}
-  }`}
-  if (changed) applyDir(lastDir);
-  if (now - lastTelem >= 500 && LINK.available() == 0) {   // تقرير للتطبيق: D,أمام,خلف  (-1 = ما في حساس)
-    lastTelem = now;
-    LINK.print(F("D,")); LINK.print(${useF?"distF":"-1"}); LINK.print(','); LINK.println(${useR?"distR":"-1"});
-  }
-}
-`:"";
 return `/*
   سيارة تتحكم فيها من المتصفح (راس / يد / شي ملوّن / صوت)
-  Arduino UNO + L298N + HC-05 / HC-06 / HM-10
+  Arduino UNO + L298N + HC-05 / HC-06
 
-  البروتوكول (من التطبيق):
+  أرجل المحركات والحساسات بتنضبط من التطبيق (تبويب «⚙️ التوصيل») — ما بتحتاج تعدّل هالكود.
+  الثابت بالكود بس: أرجل البلوتوث RX=${c.rx} / TX=${c.tx} وسرعة الاتصال ${c.baud}.
+
+  أوامر من التطبيق:
     F B L R G I H J = اتجاهات (أمام، خلف، يسار، يمين، أمام-يسار، أمام-يمين، خلف-يسار، خلف-يمين)
     S               = وقوف
-    V<0-100>\\n      = سرعة المشي %
-    W<0-100>\\n      = سرعة الدوران %
-    P               = فحص اتصال (الأردوينو بيرد PONG)
-    Q               = حالة (الأردوينو بيرد STAT,سرعة,دوران,حساسات)
-  من الأردوينو للتطبيق:  D,أمام,خلف = قراءة الحساسات بالسنتيمتر (إذا مفعّلة)
+    V<n> / W<n>     = سرعة المشي / الدوران %        M<n> = الحد الأقصى الآمن للسرعة %
+    C<12 رقم>       = أرجل المحركات + الأدوار       X<7 أرقام> = إعداد حساسات المسافة
+    Z<n>            = اختبار رجل IN1..IN4 (0 = إيقاف)
+    P = فحص اتصال (PONG)      Q = حالة
+  من الأردوينو للتطبيق:  READY ، PONG ، CFG,x ، SEN,x ، LIM,x ، STAT,... ، D,أمام,خلف,حاجزأمام,حاجزخلف
 */
 ${link}
 
-// ---------- أرجل L298N ----------
-const int ENA = ${c.ena}, IN1 = ${c.in1}, IN2 = ${c.in2};   // المحرك الأيمن
-const int ENB = ${c.enb}, IN3 = ${c.in3}, IN4 = ${c.in4};   // المحرك الأيسر
-
-// ---------- إعدادات السرعة (عدّلها بحرية) ----------
-int   driveSpeed = ${c.v};      // سرعة المشي الافتراضية % (0-100) — التطبيق بيغيّرها لحظياً
-int   turnSpeed  = ${c.t};      // سرعة الدوران الافتراضية %
-const int   MIN_PWM = ${c.min};       // أقل PWM بتتحرك فيه العجلات (ارفعه إذا بتزمّر ولا بتمشي)
-const int   MAX_PWM = 255;      // أقصى قوة
-const int   RAMP    = ${c.ramp};        // نعومة التسارع: كل 10ms بتزيد القوة بهالمقدار (أقل = أنعم)
-const float ARC     = 0.35;     // سرعة العجلة الداخلية بالحركة القطرية (0 = تلف حول عجلة)
+// ---------- إعدادات (عدّلها بحرية) ----------
+int   driveSpeed = ${c.v};        // سرعة المشي الافتراضية % — التطبيق بيغيّرها لحظياً
+int   turnSpeed  = ${c.t};        // سرعة الدوران الافتراضية %
+int   speedLimit = ${c.limit};        // الحد الأقصى الآمن للموتورات % — التطبيق بيغيّره
+const int   MIN_PWM  = ${c.min};         // أقل PWM بتتحرك فيه العجلات (ارفعه إذا بتزمّر ولا بتمشي)
+const int   MAX_PWM  = 255;
+const int   TEST_PWM = 170;       // قوة اختبار الأرجل من التطبيق
+const int   RAMP     = ${c.ramp};         // نعومة التسارع: كل 10ms بتزيد القوة بهالمقدار (أقل = أنعم)
+const float ARC      = 0.35;      // سرعة العجلة الداخلية بالحركة القطرية
 const unsigned long TIMEOUT_MS = ${c.to};   // ما وصل أمر؟ وقوف تلقائي
-const bool INVERT_RIGHT = ${c.invR};      // خليها true إذا المحرك الأيمن بيلف معكوس
-const bool INVERT_LEFT  = ${c.invL};      // خليها true إذا المحرك الأيسر بيلف معكوس
-${sensDecl}
+
+// ---------- الأرجل (بتجي من التطبيق، 255 = غير معرّفة) ----------
+byte pIN[4] = {255, 255, 255, 255};   // IN1..IN4
+byte pEN[2] = {255, 255};             // ENA, ENB
+byte rF = 255, rB = 255, rE = 255;    // المحرك الأيمن: أمام / خلف / تمكين
+byte lF = 255, lB = 255, lE = 255;    // المحرك الأيسر
+bool motorsReady = false;
+byte sFT = 255, sFE = 255, sRT = 255, sRE = 255;   // حساسات: أمام TRIG/ECHO ، خلف TRIG/ECHO
+int  STOP_CM = 15, SLOW_CM = 30;
+
 // ---------- متغيرات داخلية ----------
 int  targetL = 0, targetR = 0, curL = 0, curR = 0;
 char lastDir = 'S';
-char pendKey = 0; int pendNum = 0;
-unsigned long lastCmd = 0, lastRamp = 0;
-bool blockF = false, blockB = false, slowF = false, slowB = false;   // حالة الحواجز
+byte testIdx = 0;
+char pendKey = 0; int pendNum = 0; int args[14]; byte nArgs = 0;
+unsigned long lastCmd = 0, lastRamp = 0, lastSense = 0, lastTelem = 0;
+int  distF = 999, distR = 999;
+byte nearF = 0, nearR = 0;
+bool blockF = false, blockB = false, slowF = false, slowB = false;
+bool senseTurn = false, telemNow = false;
+
+byte pinOf(int v) { return (v >= 2 && v <= 19) ? (byte)v : 255; }
+void releasePin(byte p) { if (p != 255) pinMode(p, INPUT); }
 
 int pctToPwm(int pct) {
   if (pct <= 0) return 0;
@@ -490,12 +524,18 @@ int pctToPwm(int pct) {
   return map(pct, 1, 100, MIN_PWM, MAX_PWM);
 }
 
-void setMotor(int en, int a, int b, int v, bool inv) {
-  if (inv) v = -v;
-  if (v > 0)      { digitalWrite(a, HIGH); digitalWrite(b, LOW);  }
-  else if (v < 0) { digitalWrite(a, LOW);  digitalWrite(b, HIGH); }
-  else            { digitalWrite(a, LOW);  digitalWrite(b, LOW);  }
-  analogWrite(en, abs(v));
+void driveSide(byte pf, byte pb, byte pe, int v) {   // v من -255 إلى 255
+  if (pf == 255 || pb == 255) return;
+  if (v > 0)      { digitalWrite(pb, LOW);  digitalWrite(pf, HIGH); }
+  else if (v < 0) { digitalWrite(pf, LOW);  digitalWrite(pb, HIGH); }
+  else            { digitalWrite(pf, LOW);  digitalWrite(pb, LOW);  }
+  if (pe != 255) analogWrite(pe, abs(v));
+}
+
+void allOff() {
+  for (byte i = 0; i < 4; i++) if (pIN[i] != 255) digitalWrite(pIN[i], LOW);
+  for (byte i = 0; i < 2; i++) if (pEN[i] != 255) analogWrite(pEN[i], 0);
+  targetL = targetR = curL = curR = 0;
 }
 
 int inner(int x) {                 // سرعة العجلة الداخلية بالمنعطف
@@ -504,8 +544,8 @@ int inner(int x) {                 // سرعة العجلة الداخلية ب�
 }
 
 void applyDir(char c) {
-  int v = pctToPwm(driveSpeed);
-  int t = pctToPwm(turnSpeed);
+  int v = pctToPwm(min(driveSpeed, speedLimit));
+  int t = pctToPwm(min(turnSpeed,  speedLimit));
   bool fwd  = (c == 'F' || c == 'G' || c == 'I');
   bool back = (c == 'B' || c == 'H' || c == 'J');
   if ((fwd && blockF) || (back && blockB)) c = 'S';                                   // حاجز قريب: وقوف
@@ -529,44 +569,154 @@ int stepTo(int c, int t) {
   if (c > t) return max(c - RAMP, t);
   return c;
 }
-${sensFns}
+
+void applyTest(byte idx) {         // رجل IN وحدة HIGH والباقي LOW + تمكين الاتنين
+  for (byte i = 0; i < 4; i++) if (pIN[i] != 255) digitalWrite(pIN[i], LOW);
+  targetL = targetR = curL = curR = 0;
+  if (idx < 1 || idx > 4 || pIN[idx - 1] == 255) { allOff(); testIdx = 0; return; }
+  for (byte i = 0; i < 2; i++) if (pEN[i] != 255) analogWrite(pEN[i], TEST_PWM);
+  digitalWrite(pIN[idx - 1], HIGH);
+  testIdx = idx;
+}
+
+// ---------- حساسات المسافة ----------
+int readCm(byte trig, byte echo) {
+  digitalWrite(trig, LOW);  delayMicroseconds(3);
+  digitalWrite(trig, HIGH); delayMicroseconds(10);
+  digitalWrite(trig, LOW);
+  unsigned long d = pulseIn(echo, HIGH, 15000);   // مهلة 15ms ≈ 2.5 متر
+  if (d == 0) return 999;                         // 999 = ما في حاجز
+  return (int)(d / 58);
+}
+
+void updateSensors(unsigned long now) {
+  bool doF = (sFT != 255), doR = (sRT != 255);
+  if (!doF && !doR) return;
+  if (now - lastSense < 60) return;
+  lastSense = now;
+  if (doF && doR) { if (senseTurn) doR = false; else doF = false; senseTurn = !senseTurn; }
+  bool changed = false;
+  if (doF) {
+    int d = readCm(sFT, sFE);
+    distF = d;
+    if (d < STOP_CM) { if (nearF < 3) nearF++; } else if (nearF > 0) nearF--;
+    bool b = (nearF >= 2), s = (d < SLOW_CM);
+    if (b != blockF || s != slowF) changed = true;
+    blockF = b; slowF = s;
+  }
+  if (doR) {
+    int d = readCm(sRT, sRE);
+    distR = d;
+    if (d < STOP_CM) { if (nearR < 3) nearR++; } else if (nearR > 0) nearR--;
+    bool b = (nearR >= 2), s = (d < SLOW_CM);
+    if (b != blockB || s != slowB) changed = true;
+    blockB = b; slowB = s;
+  }
+  if (changed) { applyDir(lastDir); telemNow = true; }
+  if (((telemNow && now - lastTelem >= 100) || now - lastTelem >= 500) && LINK.available() == 0) {
+    lastTelem = now; telemNow = false;      // تقرير للتطبيق: D,أمام,خلف,حاجزأمام,حاجزخلف  (-1 = ما في حساس)
+    LINK.print(F("D,")); LINK.print(sFT != 255 ? distF : -1); LINK.print(',');
+    LINK.print(sRT != 255 ? distR : -1); LINK.print(',');
+    LINK.print(blockF ? 1 : 0); LINK.print(','); LINK.println(blockB ? 1 : 0);
+  }
+}
+
+// ---------- إعدادات جاية من التطبيق ----------
+void setMotorPins() {              // C in1,in2,in3,in4,ena,enb, rF,rB,rE, lF,lB,lE
+  if (nArgs < 12) return;
+  allOff();
+  for (byte i = 0; i < 4; i++) releasePin(pIN[i]);
+  releasePin(pEN[0]); releasePin(pEN[1]);
+  for (byte i = 0; i < 4; i++) pIN[i] = pinOf(args[i]);
+  pEN[0] = pinOf(args[4]); pEN[1] = pinOf(args[5]);
+  for (byte i = 0; i < 4; i++) if (pIN[i] != 255) { pinMode(pIN[i], OUTPUT); digitalWrite(pIN[i], LOW); }
+  for (byte i = 0; i < 2; i++) if (pEN[i] != 255) { pinMode(pEN[i], OUTPUT); analogWrite(pEN[i], 0); }
+  rF = pinOf(args[6]); rB = pinOf(args[7]);  rE = pinOf(args[8]);
+  lF = pinOf(args[9]); lB = pinOf(args[10]); lE = pinOf(args[11]);
+  motorsReady = (rF != 255 && rB != 255 && rE != 255 && lF != 255 && lB != 255 && lE != 255);
+  testIdx = 0;
+  LINK.print(F("CFG,")); LINK.println(motorsReady ? 1 : 0);
+}
+
+void setSensors() {                // X ft,fe,rt,re,stop,slow,mask  (mask: 1=أمام 2=خلف)
+  if (nArgs < 7) return;
+  releasePin(sFT); releasePin(sFE); releasePin(sRT); releasePin(sRE);
+  sFT = sFE = sRT = sRE = 255;
+  if ((args[6] & 1) && pinOf(args[0]) != 255 && pinOf(args[1]) != 255) { sFT = pinOf(args[0]); sFE = pinOf(args[1]); }
+  if ((args[6] & 2) && pinOf(args[2]) != 255 && pinOf(args[3]) != 255) { sRT = pinOf(args[2]); sRE = pinOf(args[3]); }
+  if (sFT != 255) { pinMode(sFT, OUTPUT); pinMode(sFE, INPUT); }
+  if (sRT != 255) { pinMode(sRT, OUTPUT); pinMode(sRE, INPUT); }
+  STOP_CM = constrain(args[4], 5, 200);
+  SLOW_CM = constrain(args[5], STOP_CM, 300);
+  distF = distR = 999; nearF = nearR = 0;
+  blockF = blockB = slowF = slowB = false;
+  applyDir(lastDir);
+  LINK.print(F("SEN,")); LINK.println(args[6]);
+}
+
+void finishPending() {
+  int a0 = (nArgs > 0) ? args[0] : 0;
+  switch (pendKey) {
+    case 'V': driveSpeed = constrain(a0, 0, speedLimit); applyDir(lastDir); break;
+    case 'W': turnSpeed  = constrain(a0, 0, speedLimit); applyDir(lastDir); break;
+    case 'M':
+      speedLimit = constrain(a0, 20, 100);
+      driveSpeed = min(driveSpeed, speedLimit); turnSpeed = min(turnSpeed, speedLimit);
+      applyDir(lastDir);
+      LINK.print(F("LIM,")); LINK.println(speedLimit);
+      break;
+    case 'Z':
+      lastCmd = millis();
+      if (a0 <= 0) { testIdx = 0; allOff(); } else applyTest((byte)constrain(a0, 1, 4));
+      break;
+    case 'C': setMotorPins(); break;
+    case 'X': setSensors();   break;
+  }
+}
+
 void handleByte(char c) {
-  if (pendKey) {                   // عم نقرأ رقم بعد V أو W
+  if (pendKey) {                   // عم نقرأ أرقام بعد V W M Z C X
     if (c >= '0' && c <= '9') { pendNum = pendNum * 10 + (c - '0'); return; }
-    if (pendKey == 'V') driveSpeed = constrain(pendNum, 0, 100);
-    else                turnSpeed  = constrain(pendNum, 0, 100);
+    if (c == ',') { if (nArgs < 14) args[nArgs++] = pendNum; pendNum = 0; return; }
+    if (nArgs < 14) args[nArgs++] = pendNum;
+    finishPending();
     pendKey = 0;
-    applyDir(lastDir);             // طبّق السرعة الجديدة فوراً
     if (c == '\\n' || c == '\\r') return;
   }
-  if (c == 'P') { LINK.println(F("PONG")); return; }          // فحص الاتصال
-  if (c == 'Q') {                                             // فحص الكود المرفوع
-    LINK.print(F("STAT,")); LINK.print(driveSpeed); LINK.print(','); LINK.print(turnSpeed);
-    LINK.println(F(",${c.sens}"));
-    return;
+  switch (c) {
+    case 'P': LINK.println(F("PONG")); return;                 // فحص الاتصال
+    case 'Q':                                                  // فحص الكود المرفوع
+      LINK.print(F("STAT,")); LINK.print(driveSpeed); LINK.print(','); LINK.print(turnSpeed); LINK.print(',');
+      LINK.print((sFT != 255 ? 1 : 0) + (sRT != 255 ? 2 : 0)); LINK.print(','); LINK.println(motorsReady ? 1 : 0);
+      return;
+    case 'V': case 'W': case 'M': case 'Z': case 'C': case 'X':
+      pendKey = c; pendNum = 0; nArgs = 0; return;
+    case 'F': case 'B': case 'L': case 'R': case 'G': case 'I': case 'H': case 'J': case 'S':
+      break;
+    default: return;               // أي شي تاني منتجاهله
   }
-  if (c == 'V' || c == 'W') { pendKey = c; pendNum = 0; return; }
-  if (c == '\\n' || c == '\\r' || c == ' ') return;
+  if (testIdx) { testIdx = 0; allOff(); }
   lastCmd = millis();
   lastDir = c;
   applyDir(c);
 }
 
 void setup() {
-  pinMode(ENA, OUTPUT); pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
-  pinMode(ENB, OUTPUT); pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);
-${useF?"  pinMode(F_TRIG, OUTPUT); pinMode(F_ECHO, INPUT);\n":""}${useR?"  pinMode(R_TRIG, OUTPUT); pinMode(R_ECHO, INPUT);\n":""}  LINK.begin(${c.baud});
-  applyDir('S');
-  setMotor(ENA, IN1, IN2, 0, INVERT_RIGHT);
-  setMotor(ENB, IN3, IN4, 0, INVERT_LEFT);
-  LINK.println(F("READY"));
+  LINK.begin(${c.baud});
+  LINK.println(F("READY"));         // كل الأرجل بتضل مفصولة لحد ما التطبيق يبعت الإعداد
 }
 
 void loop() {
   while (LINK.available()) handleByte((char)LINK.read());
 
   unsigned long now = millis();
-${sensOn?"  updateSensors(now);\n":""}  if (now - lastCmd > TIMEOUT_MS && (targetL != 0 || targetR != 0)) {   // أمان
+  updateSensors(now);
+
+  if (testIdx > 0) {               // وضع اختبار الأرجل
+    if (now - lastCmd > TIMEOUT_MS) { testIdx = 0; allOff(); }
+    return;
+  }
+  if (now - lastCmd > TIMEOUT_MS && (targetL != 0 || targetR != 0)) {   // أمان
     lastDir = 'S';
     applyDir('S');
   }
@@ -574,8 +724,10 @@ ${sensOn?"  updateSensors(now);\n":""}  if (now - lastCmd > TIMEOUT_MS && (targe
     lastRamp = now;
     curL = stepTo(curL, targetL);
     curR = stepTo(curR, targetR);
-    setMotor(ENA, IN1, IN2, curR, INVERT_RIGHT);
-    setMotor(ENB, IN3, IN4, curL, INVERT_LEFT);
+    if (motorsReady) {
+      driveSide(rF, rB, rE, curR);
+      driveSide(lF, lB, lE, curL);
+    }
   }
 }
 `;
@@ -583,9 +735,11 @@ ${sensOn?"  updateSensors(now);\n":""}  if (now - lastCmd > TIMEOUT_MS && (targe
 function renderIno(){
   const c=cfg(); $("inoCode").textContent=genIno(c);
   const rows=[["HC-05/06  VCC","5V"],["HC-05/06  GND","GND"],["HC-05/06  TXD","D"+c.rx],["HC-05/06  RXD","D"+c.tx+" عبر مقسم جهد (1kΩ + 2kΩ)"],
-    ["L298N  ENA","D"+c.ena+" (شيل جمبر ENA)"],["L298N  IN1","D"+c.in1],["L298N  IN2","D"+c.in2],
-    ["L298N  ENB","D"+c.enb+" (شيل جمبر ENB)"],["L298N  IN3","D"+c.in3],["L298N  IN4","D"+c.in4],
+    ["L298N  IN1",pinName(c.in1)],["L298N  IN2",pinName(c.in2)],["L298N  IN3",pinName(c.in3)],["L298N  IN4",pinName(c.in4)],
+    ["L298N  ENA",pinName(c.ena)+" (شيل جمبر ENA)"],["L298N  ENB",pinName(c.enb)+" (شيل جمبر ENB)"],
     ["L298N  GND","GND الأردوينو + سالب البطارية (أرضي مشترك)"],["L298N  12V","موجب البطارية"]];
+  if(c.sens==="front"||c.sens==="both") rows.push(["HC-SR04 أمامي TRIG / ECHO",pinName(c.ft)+" / "+pinName(c.fe)]);
+  if(c.sens==="rear"||c.sens==="both") rows.push(["HC-SR04 خلفي TRIG / ECHO",pinName(c.rt)+" / "+pinName(c.re)]);
   $("wiring").innerHTML="<table><tr><th>الطرف</th><th>يتوصل بـ</th></tr>"+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")+"</table>";
   if(typeof renderWire==="function") renderWire();
 }
@@ -612,12 +766,13 @@ document.querySelectorAll('input[type=range]').forEach(r=>{
   const o=r.parentElement.querySelector("output"); if(!o) return;
   const u=()=>{ o.textContent=r.value+(r.dataset.suf||""); }; r.addEventListener("input",u); u();
 });
-document.querySelectorAll("#t-ino [data-p]").forEach(el=>{ el.addEventListener("input",renderIno); el.addEventListener("change",()=>{renderIno();updGauge();}); });
+function savePrefs(){ try{localStorage.setItem(LS,JSON.stringify(saved))}catch{} }
+document.querySelectorAll("#t-ino [data-p], #t-set [data-p]").forEach(el=>{ el.addEventListener("input",()=>onSettings()); el.addEventListener("change",()=>onSettings()); });
 renderIno();
 
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
-  ["app","ino","wire","help"].forEach(t=>$("t-"+t).classList.toggle("hide",t!==b.dataset.t));
+  ["app","set","ino","wire","help"].forEach(t=>$("t-"+t).classList.toggle("hide",t!==b.dataset.t));
 });
 document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{
   $("vmax").value=b.dataset.sp; $("vmax").dispatchEvent(new Event("input")); });
@@ -640,73 +795,157 @@ function axesToCmd(ax,ay){
 }
 function setStatus(t,k){ const s=$("status"); s.textContent=t; s.className="badge "+(k||"info"); }
 
-/* ===================== link (serial / BLE) ===================== */
-let link=null, reader=null;
+/* ===================== link (Web Serial / COM) + auto-reconnect ===================== */
+let link=null, wantConn=false, reconnecting=false, curPort=null;
+let lastRx=0, everRx=false, lastPing=0, lastCfgTry=0, connT=0, cfgTries=0, cfgT=null, fwReady=false, warnedCfg=false;
+let fwAck={C:false,X:false,M:false};
 let sentV=-1,sentW=-1,sentCmd="",tV=0,tW=0,tC=0,tSync=0;
+const blk={F:false,B:false}, dist={F:-1,B:-1};
 function chip(id,cls,txt){ const e=$(id); e.className="chip "+(cls||""); e.querySelector("b").textContent=txt; }
-function send(s){ if(!link) return; try{ const p=link.write(s); if(p&&p.catch) p.catch(e=>log("خطأ إرسال: "+e.message)); }catch(e){ log("خطأ إرسال: "+e.message); } }
+function send(s){
+  const l=link; if(!l) return;
+  try{ const p=l.write(s); if(p&&p.catch) p.catch(e=>{ log("خطأ إرسال: "+e.message); handleLost(l); }); }
+  catch(e){ log("خطأ إرسال: "+e.message); handleLost(l); }
+}
+const withTimeout=(p,ms,msg)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||"انتهت المهلة")),ms))]);
 
-async function readLoop(port){
-  const dec=new TextDecoder(); let buf="";
-  try{
-    reader=port.readable.getReader();
-    while(true){
-      const {value,done}=await reader.read(); if(done) break;
-      rxBytes+=value.length; buf+=dec.decode(value,{stream:true}); let i;
-      while((i=buf.indexOf("\n"))>=0){ const ln=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(ln) onLine(ln); }
-    }
-  }catch(e){} finally{ try{reader.releaseLock()}catch{} reader=null; }
+function setConnUI(st,msg){
+  const b=$("btnConn");
+  b.classList.toggle("bad",st==="on"||st==="retry");
+  b.textContent=st==="on"?"⛔ افصل":st==="retry"?"⛔ إيقاف المحاولة":"🔌 اتصل (اختر المنفذ)";
+  chip("chipConn",st==="on"?"ok":(st==="retry"||st==="lost")?"bad":"",st==="on"?"متصلة":st==="retry"?"إعادة اتصال…":"غير متصلة");
+  $("connInfo").textContent=msg||(st==="on"?"✅ متصل بـ "+(link?link.name:""):st==="lost"?"⚠️ انقطع الاتصال.":"غير متصل. أول مرة بس: اضغط «اتصل» واختر منفذ HC-05، بعدها بيتصل لحاله.");
 }
-async function connectSerial(rf){
-  if(!("serial" in navigator)) throw new Error("المتصفح ما بيدعم Web Serial — استعمل Chrome أو Edge");
-  let port;
-  if(rf){ const id="00001101-0000-1000-8000-00805f9b34fb";
-    port=await navigator.serial.requestPort({allowedBluetoothServiceClassIds:[id],filters:[{bluetoothServiceClassId:id}]}); }
-  else port=await navigator.serial.requestPort();
-  await port.open({baudRate:parseInt($("baud").value)});
+
+async function readLoop(lk){
+  const dec=new TextDecoder(); let buf="", errs=0;
+  while(!lk.dead&&lk.port.readable){
+    try{
+      lk.reader=lk.port.readable.getReader();
+      while(true){
+        const {value,done}=await lk.reader.read(); if(done) break;
+        errs=0; lastRx=performance.now(); everRx=true; rxBytes+=value.length;
+        buf+=dec.decode(value,{stream:true}); let i;
+        while((i=buf.indexOf("\n"))>=0){ const ln=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(ln) onLine(ln); }
+      }
+      errs++;
+    }catch(e){ errs++; }
+    finally{ try{ if(lk.reader) lk.reader.releaseLock(); }catch{} lk.reader=null; }
+    if(lk.dead||errs>5) break;
+    await new Promise(r=>setTimeout(r,60));
+  }
+  if(!lk.dead) handleLost(lk);
+}
+async function closeLink(lk){
+  lk.dead=true;
+  try{ if(lk.reader) await withTimeout(lk.reader.cancel(),800); }catch{}
+  await new Promise(r=>setTimeout(r,80));
+  try{ if(lk.reader) lk.reader.releaseLock(); }catch{}
+  try{ lk.writer.releaseLock(); }catch{}
+  try{ await withTimeout(lk.port.close(),2500); }catch{}
+}
+async function openPort(port){
+  if(!port.readable) await withTimeout(port.open({baudRate:parseInt($("baud").value)}),12000,"انتهت مهلة فتح المنفذ (السيارة مطفية أو بعيدة؟)");
   const writer=port.writable.getWriter(), enc=new TextEncoder();
-  readLoop(port);
-  port.addEventListener("disconnect",()=>{ if(link) onDisconnected(true); });
-  return {name:"Serial",write:s=>writer.write(enc.encode(s)),
-    async close(){ try{ if(reader) await reader.cancel(); }catch{} await new Promise(r=>setTimeout(r,80));
-      try{writer.releaseLock()}catch{} try{await port.close()}catch{} }};
+  const lk={name:"COM",port,writer,reader:null,dead:false,write:s=>writer.write(enc.encode(s))};
+  port.addEventListener("disconnect",()=>handleLost(lk));
+  readLoop(lk);
+  return lk;
 }
-async function connectBLE(){
-  if(!navigator.bluetooth) throw new Error("المتصفح ما بيدعم Web Bluetooth (Chrome على أندرويد/كمبيوتر، مش آيفون)");
-  const SVC=0xFFE0, CH=0xFFE1;
-  const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC]});
-  const srv=await dev.gatt.connect(), svc=await srv.getPrimaryService(SVC), ch=await svc.getCharacteristic(CH);
-  const dec=new TextDecoder(); let buf="";
-  try{ await ch.startNotifications();
-    ch.addEventListener("characteristicvaluechanged",e=>{ rxBytes+=e.target.value.byteLength; buf+=dec.decode(e.target.value); let i;
-      while((i=buf.indexOf("\n"))>=0){ const ln=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(ln) onLine(ln); } });
-  }catch{}
-  dev.addEventListener("gattserverdisconnected",()=>{ if(link) onDisconnected(true); });
-  const enc=new TextEncoder(); let chain=Promise.resolve(), pending=0;
-  const write=s=>{ if(pending>10) return chain; const b=enc.encode(s);
-    for(let i=0;i<b.length;i+=20){ const part=b.slice(i,i+20); pending++;
-      chain=chain.then(()=>ch.writeValueWithoutResponse?ch.writeValueWithoutResponse(part):ch.writeValue(part)).catch(()=>{}).then(()=>{pending--;}); }
-    return chain; };
-  return {name:dev.name||"BLE",write,async close(){ try{dev.gatt.disconnect()}catch{} }};
+function probe(lk){
+  return new Promise(res=>{
+    let done=false;
+    const t=setTimeout(()=>{ if(!done){ done=true; pingWait=null; res(false); } },1800);
+    pingWait=()=>{ if(!done){ done=true; clearTimeout(t); pingWait=null; res(true); } };
+    try{ lk.write("P"); }catch{}
+  });
+}
+async function findAndOpen(){
+  if(!("serial" in navigator)) throw new Error("المتصفح ما بيدعم Web Serial — استعمل Chrome أو Edge على اللابتوب");
+  const ports=await navigator.serial.getPorts();
+  if(curPort&&!ports.includes(curPort)) curPort=null;
+  const order=[]; if(curPort) order.push(curPort); ports.forEach(p=>{ if(!order.includes(p)) order.push(p); });
+  if(!order.length) throw Object.assign(new Error("ما في منفذ محفوظ — اضغط «اتصل» واختر منفذ HC-05"),{code:"NOPORT"});
+  let lastErr=null;
+  for(const p of order){
+    try{
+      const lk=await openPort(p);
+      if(order.length>1&&!(await probe(lk))){ await closeLink(lk); throw new Error("المنفذ ما رد"); }
+      curPort=p; return lk;
+    }catch(e){ lastErr=e; }
+  }
+  throw lastErr||new Error("فشل فتح المنفذ");
 }
 function onConnected(){
-  sentV=sentW=-1; sentCmd=""; tSync=0;
-  $("btnConn").textContent="⛔ افصل"; $("btnConn").classList.add("bad");
-  $("connInfo").textContent="✅ متصل بـ "+link.name; chip("chipConn","ok","متصلة"); log("متصل ("+link.name+")");
+  sentV=sentW=-1; sentCmd=""; tSync=0; everRx=false; warnedCfg=false; fwReady=false;
+  lastRx=performance.now(); connT=lastRx; lastPing=lastRx; cfgTries=0;
+  fwAck={C:false,X:false,M:false};
+  setConnUI("on"); log("متصل ("+link.name+")");
+  setTimeout(()=>pushConfig(true),400);
 }
-function onDisconnected(lost){
-  link=null; $("btnConn").textContent="🔌 اتصل"; $("btnConn").classList.remove("bad");
-  $("connInfo").textContent=lost?"⚠️ انقطع الاتصال.":"غير متصل."; chip("chipConn","","غير متصلة"); log(lost?"انقطع الاتصال":"تم الفصل");
+function handleLost(lk){
+  if(!lk||lk!==link) return;
+  link=null; lk.dead=true;
+  log("انقطع الاتصال");
+  if(S.armed) setArmed(false);
+  setBlock(false,false);
+  closeLink(lk);
+  if(wantConn&&$("autoconn").checked){ setConnUI("retry","انقطع الاتصال — عم يعيد الاتصال لحاله… (القيادة وقفت للأمان)"); connectLoop(); }
+  else { wantConn=false; setConnUI("lost"); }
+}
+async function connectLoop(){
+  if(reconnecting) return; reconnecting=true;
+  let n=0;
+  try{
+    while(wantConn&&!link){
+      n++; setConnUI("retry","🔄 عم يتصل… محاولة "+n+(n>1?" — تأكد إن السيارة شغّالة وبالمدى":""));
+      try{
+        const lk=await findAndOpen();
+        if(!wantConn){ await closeLink(lk); break; }
+        link=lk; onConnected(); break;
+      }catch(e){
+        if(e.code==="NOPORT"){ wantConn=false; setConnUI("off",e.message); break; }
+        log("إعادة اتصال: "+e.message);
+        await sleep(Math.min(1500+n*500,5000));
+      }
+    }
+  } finally { reconnecting=false; }
 }
 $("btnConn").onclick=async()=>{
-  if(link){ const l=link; try{ await l.write("S"); }catch{} try{ await l.close(); }catch{} onDisconnected(false); return; }
-  const t=$("ttype").value;
-  try{ link=t==="ble"?await connectBLE():await connectSerial(t==="rfcomm"); onConnected(); }
-  catch(e){ link=null; $("connInfo").textContent="❌ "+e.message; log("فشل الاتصال: "+e.message); }
+  if(link||reconnecting||wantConn){            // متصل أو عم يحاول → إيقاف
+    wantConn=false; const l=link;
+    if(l){ try{ await l.write("S"); }catch{} link=null; await closeLink(l); }
+    setBlock(false,false); setConnUI("off","تم الفصل."); log("تم الفصل");
+    return;
+  }
+  if(!("serial" in navigator)){ setConnUI("off","❌ المتصفح ما بيدعم Web Serial — استعمل Chrome أو Edge على اللابتوب"); return; }
+  let port=null;
+  try{
+    port=await navigator.serial.requestPort();      // لازم ضغطة من المستخدم (أول مرة بس)
+    wantConn=true; setConnUI("retry","فتح المنفذ…");
+    const lk=await openPort(port);
+    curPort=port; link=lk; onConnected();
+  }catch(e){
+    if(e.name==="NotFoundError"){ wantConn=false; setConnUI("off","ما اخترت منفذ."); return; }
+    log("فشل الاتصال: "+e.message);
+    if(port&&$("autoconn").checked){ curPort=port; wantConn=true; connectLoop(); }
+    else { wantConn=false; setConnUI("off","❌ "+e.message); }
+  }
 };
+setInterval(()=>{                                  // مراقبة الاتصال
+  const l=link; if(!l) return;
+  const now=performance.now();
+  if(!S.testing&&!btRunning&&now-lastPing>2000){ lastPing=now; send("P"); }
+  if(everRx&&now-lastRx>6000){ log("ما في رد من الأردوينو أكتر من 6 ثواني — إعادة اتصال"); handleLost(l); return; }
+  const ok=fwAck.C&&fwAck.X&&fwAck.M;
+  if(!ok&&cfgTries<8&&now-connT>1500&&now-lastCfgTry>1500){ lastCfgTry=now; pushConfig(false); }
+  if(!ok&&cfgTries>=8&&!warnedCfg){ warnedCfg=true; $("connInfo").textContent="⚠️ الأردوينو ما عم يرد على إعدادات التوصيل — ارفع الكود الجديد (تبويب «كود الأردوينو») وتأكد من التوصيل."; }
+},1000);
+if("serial" in navigator) navigator.serial.addEventListener("connect",()=>{ if(wantConn&&!link) connectLoop(); });
 
 /* ===================== disarm / arm ===================== */
 function setArmed(a){
+  if(a&&link&&!calib().ok){ toast("⚠️ كمّل معايرة العجلات أول (تبويب ⚙️ التوصيل)","warn"); return; }
   S.armed=a; resetShape();
   const b=$("btnArm"); b.classList.toggle("on",a);
   b.textContent=a?"⏹ إيقاف (طوارئ)":"▶ ابدأ القيادة";
@@ -792,7 +1031,8 @@ function tick(){
 
   let {ax,ay}=r;
   if(!$("diag").checked&&ay!==0) ax=0;
-  const cmd=axesToCmd(ax,ay);
+  let cmd=axesToCmd(ax,ay);
+  if((blk.F&&"FGI".includes(cmd))||(blk.B&&"BHJ".includes(cmd))){ cmd="S"; ax=0; ay=0; }   // حاجز: ما نبعت اتجاهه
   const f=m=>0.3+0.7*m;
   if(ay!==0) S.vPct=prop?Math.round(maxV*f(r.my)):maxV; else S.vPct=maxV;
   if(ax!==0&&ay===0) S.wPct=prop?Math.round(maxW*f(r.mx)):maxW; else S.wPct=maxW;
@@ -1039,12 +1279,17 @@ let rxBytes=0, pingWait=null, statWait=null, btRunning=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function onLine(ln){
   if(ln==="PONG"){ if(pingWait) pingWait(); return; }
+  if(ln==="READY"){ log("◀ READY (الأردوينو اشتغل)"); fwAck={C:false,X:false,M:false}; cfgTries=0; setTimeout(()=>pushConfig(false),250); return; }
+  if(ln.startsWith("CFG,")){ fwAck.C=true; fwReady=ln.split(",")[1]==="1"; renderCal(); return; }
+  if(ln.startsWith("SEN,")){ fwAck.X=true; return; }
+  if(ln.startsWith("LIM,")){ fwAck.M=true; return; }
   if(ln.startsWith("STAT,")){ if(statWait) statWait(ln.split(",")); return; }
   if(ln.startsWith("D,")){ updDist(ln); return; }
   log("◀ "+ln);
 }
 function updDist(ln){
   const a=ln.split(","), f=parseInt(a[1]), r=parseInt(a[2]), stop=cfg().stop;
+  dist.F=f; dist.B=r; setBlock(a[3]==="1",a[4]==="1");
   $("distCard").classList.remove("hide");
   const show=(v,cls,bar)=>{
     const txt=isNaN(v)||v<0?"—":v>=999?">250 cm":v+" cm";
@@ -1095,10 +1340,10 @@ async function runBtTest(n,gap){
       const stat=await new Promise(res=>{
         const to=setTimeout(()=>{ statWait=null; res(null); },1500);
         statWait=a=>{ clearTimeout(to); statWait=null; res(a); };
-        send("V55\nQ");
+        send("V30\nQ");
       });
-      statOk=!!stat&&parseInt(stat[1])===55;
-      st[3].s=statOk?"ok":"bad"; st[3].d=statOk?"V55 ✓ · حساسات: "+(stat[3]||"?"):"ما رد على Q";
+      statOk=!!stat&&parseInt(stat[1])===30;
+      st[3].s=statOk?"ok":"bad"; st[3].d=statOk?"V30 ✓ · حساسات: "+(stat[3]||"?"):"ما رد على Q";
       sentV=-1; sentW=-1;
     }else{ st[3].s="bad"; st[3].d="—"; }
     draw();
@@ -1117,6 +1362,7 @@ async function runBtTest(n,gap){
 async function motorTest(){
   const m=$("btMotorMsg");
   if(!link){ m.textContent="اتصل أولاً."; return; }
+  if(!calib().ok){ m.textContent="⚠️ كمّل معايرة العجلات أول (تبويب ⚙️ التوصيل)."; return; }
   if(!confirm("ارفع السيارة عن الأرض (العجلات بالهوا) قبل الاختبار. بدك تكمل؟")) return;
   if(S.armed) setArmed(false);
   S.testing=true;
@@ -1128,7 +1374,7 @@ async function motorTest(){
       for(let i=0;i<7;i++){ send(c); await sleep(100); }
       send("S"); await sleep(600);
     }
-    m.textContent="✅ خلص. إذا عجلة لفت معكوس: فعّل «عكس المحرك» بتبويب الكود (أو بدّل سلكيها بالدرايفر).";
+    m.textContent="✅ خلص. إذا الحركة مش مطابقة للمكتوب أعد المعايرة بتبويب ⚙️ التوصيل.";
   }finally{ send("S"); S.testing=false; sentV=-1; sentW=-1; sentCmd=""; }
 }
 $("btConnect").onclick=()=>{ if(!link) $("btnConn").click(); };
@@ -1240,8 +1486,151 @@ function buildDiagrams(){
   $("dgDrv").innerHTML=svgL298(); $("dgBt").innerHTML=svgBT(); $("dgF").innerHTML=svgSonar("f"); $("dgR").innerHTML=svgSonar("r");
 }
 
+/* ===================== settings logic: calibration, pins, limits, alerts ===================== */
+let toastT=null;
+function toast(msg,kind){
+  const t=$("toast"); t.textContent=msg; t.className="toast show "+(kind||"");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),4800);
+}
+function showAlerts(){
+  const h=[], fmt=v=>(v>=0&&v<999)?" ("+v+" سم)":"";
+  if(blk.F) h.push("<div>⛔ حاجز أمامي"+fmt(dist.F)+" — ممنوع التقدّم</div>");
+  if(blk.B) h.push("<div>⛔ حاجز خلفي"+fmt(dist.B)+" — ممنوع الرجوع</div>");
+  $("alertBar").innerHTML=h.join("");
+}
+let lastBeep=0;
+function beep(){
+  const now=performance.now(); if(now-lastBeep<1500) return; lastBeep=now;
+  try{
+    const ac=beep.ac||(beep.ac=new (window.AudioContext||window.webkitAudioContext)());
+    const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=880; g.gain.value=.15;
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+.18);
+  }catch{}
+}
+function setBlock(f,b){
+  const nf=!!f, nb=!!b, fresh=(nf&&!blk.F)||(nb&&!blk.B);
+  blk.F=nf; blk.B=nb; showAlerts();
+  if(fresh){ beep(); toast(nf&&nb?"⛔ حاجز من قدام ومن ورا":nf?"⛔ حاجز قدّام السيارة — ما بتتقدّم":"⛔ حاجز ورا السيارة — ما بترجع","bad"); }
+}
+
+/* ---- calibration ---- */
+function calib(){
+  const c=cfg(), lab=[1,2,3,4].map(i=>$("lab"+i).value), pins=[c.in1,c.in2,c.in3,c.in4], nm=["IN1","IN2","IN3","IN4"];
+  const issues=[], idx={}, isR=v=>/^[RL][FB]$/.test(v);
+  ["RF","RB","LF","LB"].forEach(r=>{
+    const a=[0,1,2,3].filter(i=>lab[i]===r); idx[r]=a;
+    if(a.length>1) issues.push("اخترت «"+ROLE_NAME[r]+"» لأكتر من زر ("+a.map(i=>nm[i]).join(" و ")+")");
+  });
+  lab.forEach((v,i)=>{ if(v==="NONE") issues.push(nm[i]+": ما حرّك شي — افحص السلك أو رقم الرجل"); });
+  if(isR(lab[0])&&isR(lab[1])&&lab[0][0]!==lab[1][0]) issues.push("IN1 وIN2 لازم يحركوا نفس العجلة — راجع اختياراتك");
+  if(isR(lab[2])&&isR(lab[3])&&lab[2][0]!==lab[3][0]) issues.push("IN3 وIN4 لازم يحركوا نفس العجلة — راجع اختياراتك");
+  if(isR(lab[0])&&isR(lab[2])&&lab[0][0]===lab[2][0]) issues.push("IN1 وIN3 المفروض يكونوا عجلتين مختلفتين");
+  const done=lab.every(isR);
+  const ok=done&&issues.length===0;
+  let nums=[255,255,255,255,255,255];
+  if(ok){
+    const en=i=>i<2?c.ena:c.enb, p=r=>idx[r][0];
+    nums=[pins[p("RF")],pins[p("RB")],en(p("RF")),pins[p("LF")],pins[p("LB")],en(p("LF"))];
+  }
+  return {ok,issues,nums,lab,done};
+}
+function renderCal(){
+  const k=calib(), c=cfg(), r=$("calResult");
+  [1,2,3,4].forEach(i=>{ $("zb"+i).textContent="اضغط واستمر: IN"+i+" ("+pinName(c["in"+i])+")"; });
+  if(k.ok){
+    r.className="banner ok";
+    r.innerHTML="✅ المعايرة كاملة — اليمين: أمام "+pinName(k.nums[0])+" / خلف "+pinName(k.nums[1])+" · اليسار: أمام "+pinName(k.nums[3])+" / خلف "+pinName(k.nums[4])
+      +(link&&fwAck.C&&!fwReady?"<br>⚠️ الأردوينو ما اعتمد الإعداد — تأكد إن الأرجل مش متعارضة.":"");
+  }else if(k.issues.length){ r.className="banner bad"; r.innerHTML="⚠️ "+k.issues.join("<br>⚠️ "); }
+  else { r.className="banner"; r.textContent="لسا ما خلّصت: جرّب الأزرار الأربعة واختر شو شفت لكل واحد."; }
+  const cb=$("calBanner");
+  cb.className="banner"+(k.ok?" hide":"");
+  cb.innerHTML=k.ok?"":"⚠️ لازم تعمل معايرة العجلات مرة وحدة (تبويب «⚙️ التوصيل») — بدونها السيارة ما بتتحرك صح.";
+}
+function validatePins(){
+  const c=cfg(), items=[["IN1",c.in1],["IN2",c.in2],["IN3",c.in3],["IN4",c.in4],["ENA",c.ena],["ENB",c.enb]];
+  if(c.sens==="front"||c.sens==="both") items.push(["أمامي TRIG",c.ft],["أمامي ECHO",c.fe]);
+  if(c.sens==="rear"||c.sens==="both") items.push(["خلفي TRIG",c.rt],["خلفي ECHO",c.re]);
+  if(!c.usb) items.push(["بلوتوث RX",c.rx],["بلوتوث TX",c.tx]);
+  const by={}; items.forEach(([n,p])=>(by[p]=by[p]||[]).push(n));
+  const probs=[];
+  Object.entries(by).forEach(([p,a])=>{ if(a.length>1) probs.push("الرجل "+pinName(+p)+" مستخدمة لأكتر من شي: "+a.join(" و ")); });
+  [["ENA",c.ena],["ENB",c.enb]].forEach(([n,p])=>{ if(!PWM_PINS.includes(p)) probs.push(n+" على "+pinName(p)+" مش PWM — السرعة ما بتنضبط (بتصير كاملة أو صفر). استعمل D3 أو D5 أو D6 أو D9"); });
+  const e=$("pinIssues");
+  e.className="banner"+(probs.length?" bad":" ok");
+  e.innerHTML=probs.length?"⚠️ "+probs.join("<br>⚠️ "):"✅ ما في تعارض بين الأرجل";
+}
+
+/* ---- speed safety limit ---- */
+const limitPct=()=>Math.min(100,Math.max(40,parseInt($("g-limit").value)||85));
+function clampSpeeds(warn){
+  const L=limitPct(); let hit=false;
+  ["vmax","tmax"].forEach(id=>{
+    const el=$(id);
+    if(+el.value>L){
+      el.value=L; hit=true; saved[id]=String(L);
+      const o=el.parentElement.querySelector("output"); if(o) o.textContent=L+(el.dataset.suf||"");
+    }
+  });
+  if(hit){ savePrefs(); if(warn) toast("⚠️ السرعة القصوى بتضر الموتورات — خفّضناها لـ "+L+"% (الحد الآمن). الحد بتغيّره من تبويب ⚙️ التوصيل.","warn"); }
+  $("limHint").textContent="🛡️ حد أمان الموتورات: "+L+"% — ما بنسمح بأعلى منه لحماية الموتورات (وبيتطبّق على الأردوينو كمان).";
+}
+["vmax","tmax"].forEach(id=>$(id).addEventListener("input",()=>clampSpeeds(true)));
+
+/* ---- push config to Arduino ---- */
+async function pushConfig(force){
+  const l=link; if(!l) return;
+  if(force){ fwAck={C:false,X:false,M:false}; cfgTries=0; }
+  if(fwAck.C&&fwAck.X&&fwAck.M) return;
+  cfgTries++;
+  const c=cfg(), cal=calib();
+  const mask=(c.sens==="front"||c.sens==="both"?1:0)|(c.sens==="rear"||c.sens==="both"?2:0);
+  if(!fwAck.M){ send("M"+c.limit+"\n"); await sleep(120); }
+  if(link!==l) return;
+  if(!fwAck.C){ send("C"+[c.in1,c.in2,c.in3,c.in4,c.ena,c.enb].concat(cal.nums).join(",")+"\n"); await sleep(120); }
+  if(link!==l) return;
+  if(!fwAck.X) send("X"+[c.ft,c.fe,c.rt,c.re,c.stop,c.slow,mask].join(",")+"\n");
+  sentV=-1; sentW=-1; tSync=0;
+}
+function onSettings(){
+  renderIno(); validatePins(); renderCal(); clampSpeeds(true); updGauge();
+  if(cfg().sens==="none"){ $("distCard").classList.add("hide"); setBlock(false,false); } else $("distCard").classList.remove("hide");
+  fwAck={C:false,X:false,M:false}; cfgTries=0; warnedCfg=false;
+  clearTimeout(cfgT); cfgT=setTimeout(()=>pushConfig(false),400);
+}
+
+/* ---- hold-to-test buttons ---- */
+let zTimer=null, zActive=0;
+function zStart(i){
+  if(!link){ toast("اتصل بالسيارة أولاً","warn"); return; }
+  if(!fwAck.C){ toast("الأردوينو لسا ما استلم الإعداد — جرّب بعد ثانية","warn"); pushConfig(false); return; }
+  if(S.armed) setArmed(false);
+  zActive=i; S.testing=true;
+  const fire=()=>send("Z"+i+"\n");
+  fire(); clearInterval(zTimer); zTimer=setInterval(fire,150);
+  $("zb"+i).classList.add("hot"); $("zh"+i).textContent="⏳ شغّال… شوف أي عجلة بتدور وبأي اتجاه";
+}
+function zStop(){
+  if(!zActive) return;
+  const i=zActive; zActive=0; clearInterval(zTimer);
+  send("Z0\n"); setTimeout(()=>send("S"),80);
+  S.testing=false; sentCmd=""; sentV=-1; sentW=-1;
+  $("zb"+i).classList.remove("hot"); $("zh"+i).textContent="";
+}
+document.querySelectorAll("#calBtns button[data-z]").forEach(b=>{
+  b.addEventListener("pointerdown",e=>{ e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch{} zStart(+b.dataset.z); });
+  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,zStop));
+});
+addEventListener("blur",zStop);
+$("calReset").onclick=()=>{ [1,2,3,4].forEach(i=>{ $("lab"+i).value=""; saved["lab"+i]=""; }); savePrefs(); onSettings(); };
+
 /* ===================== init ===================== */
 setMode("head"); updGauge(); buildDiagrams(); renderWire();
+validatePins(); renderCal(); clampSpeeds(false); setConnUI("off");
+if(cfg().sens==="none") $("distCard").classList.add("hide"); else $("distCard").classList.remove("hide");
+if("serial" in navigator){
+  if($("autoconn").checked) navigator.serial.getPorts().then(p=>{ if(p.length){ wantConn=true; connectLoop(); } }).catch(()=>{});
+}else{ $("connInfo").textContent="⚠️ المتصفح ما بيدعم Web Serial — افتح الصفحة بـ Chrome أو Edge على اللابتوب."; }
 if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) setStatus("⚠️ الكاميرا تحتاج https أو localhost","warn");
 </script>
 </body>
