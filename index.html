@@ -84,6 +84,38 @@
   .hide{display:none}
   ol,ul{padding-inline-start:22px;margin:6px 0}
   code{background:#eef1f8;padding:1px 6px;border-radius:6px;direction:ltr;unicode-bidi:embed}
+
+  .dg{width:100%;max-width:440px;display:block;margin:0 auto}
+  .pt{cursor:pointer}
+  .pt circle{fill:#fff;stroke:#2b3245;stroke-width:2.5;transition:.15s}
+  .pt .tick{display:none;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+  .pt.on circle{fill:#16a870;stroke:#0b6e4a}
+  .pt.on .tick{display:block}
+  .pt:hover circle{stroke:var(--acc);stroke-width:3.5}
+  .plab{fill:#fff;font:700 12px system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:rgba(0,0,0,.5);stroke-width:3px;direction:ltr;cursor:pointer}
+  .plab.d{fill:#1c2433;stroke:none}.plab.l{text-anchor:end}.plab.r{text-anchor:start}
+  .tl{fill:#fff;font:800 15px system-ui,sans-serif;text-anchor:middle;direction:ltr}
+  .chk-list{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  label.item{padding:9px 11px;border:1px solid var(--line);border-radius:11px;align-items:flex-start;background:#fbfcff;line-height:1.6}
+  label.item input{margin-top:3px;width:18px;height:18px;accent-color:var(--ok);flex:none}
+  label.item:has(input:checked){background:var(--ok-soft);border-color:#b7e6d1}
+  .cnt{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:#eef1f8;color:var(--mut)}
+  .cnt.ok{background:var(--ok-soft);color:var(--ok)}
+  .wgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  @media(max-width:860px){.wgrid{grid-template-columns:1fr}}
+  .tstep{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#f7f9fe;margin-bottom:6px;font-size:13px}
+  .tstep span{color:var(--mut);margin-inline-start:auto;direction:ltr;font-size:12px}
+  .tstep.ok{background:var(--ok-soft)}.tstep.bad{background:var(--bad-soft)}.tstep.warn{background:#fff4dc}
+  .verdict{margin-top:10px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.8;background:#f7f9fe}
+  .verdict:empty{display:none}
+  .verdict.ok{background:var(--ok-soft);color:#0b6e4a}.verdict.bad{background:var(--bad-soft);color:#a3202c}.verdict.warn{background:#fff4dc;color:#8a5a00}
+  .verdict ol{margin:6px 0;padding-inline-start:20px}
+  .dist{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}
+  .dist span{min-width:36px;color:var(--mut);font-weight:700}
+  .dbar{flex:1;height:12px;background:#eef1f8;border-radius:99px;overflow:hidden}
+  .dbar i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .2s,background .2s}
+  .dist b{min-width:64px;text-align:center;direction:ltr}
+  h3.sub{font-size:13px;margin:14px 0 4px;color:var(--txt)}
 </style>
 </head>
 <body>
@@ -96,7 +128,8 @@
   <nav class="tabs">
     <button class="tab on" data-t="app">التحكم</button>
     <button class="tab" data-t="ino">كود الأردوينو</button>
-    <button class="tab" data-t="help">التوصيل والمساعدة</button>
+    <button class="tab" data-t="wire">✅ تشيك التوصيل</button>
+    <button class="tab" data-t="help">المساعدة</button>
   </nav>
 </header>
 
@@ -187,6 +220,13 @@
      </div>
    </div>
 
+   <div class="card hide" id="distCard">
+     <h2>📡 حساسات المسافة</h2>
+     <div class="dist"><span>أمام</span><div class="dbar"><i id="dBarF"></i></div><b class="dF">—</b></div>
+     <div class="dist"><span>خلف</span><div class="dbar"><i id="dBarR"></i></div><b class="dR">—</b></div>
+     <div class="hint">الأردوينو بيوقف الحركة بنفس اتجاه الحاجز بس (الرجوع بعيداً عنه مسموح).</div>
+   </div>
+
    <div class="card">
      <h2>🕹 موقع التحكم (ممكن تسحبه بإصبعك كجويستيك)</h2>
      <div class="zone" id="zone"><div class="dead" id="dead"></div><div class="dot" id="dot"></div></div>
@@ -215,6 +255,7 @@
 <section id="t-ino" class="hide">
   <div class="card">
     <h2>⚙️ مولّد كود Arduino — غيّر القيم والكود بيتحدّث لحاله</h2>
+    <div class="hint" style="margin-bottom:8px">نوع الحساسات (أمامي / خلفي / الاتنين) بتختاره من تبويب «✅ تشيك التوصيل» والكود بيتغيّر لحاله.</div>
     <div class="fgrid" id="fgrid"></div>
     <div class="opts" style="margin-bottom:8px">
       <label class="ck"><input type="checkbox" id="g-invR" data-p> عكس المحرك الأيمن</label>
@@ -231,6 +272,63 @@
   <div class="card" style="margin-top:16px">
     <h2>🔧 جدول التوصيل (حسب القيم فوق)</h2>
     <div id="wiring"></div>
+  </div>
+</section>
+
+<!-- ================= WIRING CHECK ================= -->
+<section id="t-wire" class="hide">
+  <div class="card hint" style="margin-bottom:16px">
+    اضغط على أي <b>دائرة بالرسمة</b> أو على <b>الخانة بالقائمة</b> لما تخلّص التوصيلة — بتصير خضراء ✓ وبتتحفظ.
+    الأرجل بتتغيّر حسب القيم اللي بتبويب «كود الأردوينو». الرسمة تقريبية: تأكد دايماً من الأسماء المطبوعة على البورد اللي عندك.
+  </div>
+  <div class="wgrid">
+    <div class="card">
+      <h2 style="display:flex;justify-content:space-between;align-items:center">🔴 درايفر المحركات L298N <span class="cnt" id="cntDrv">0/8</span></h2>
+      <div id="dgDrv"></div>
+      <div class="hint">كتلة الطاقة (12V / GND / 5V) وVCC/GND للبلوتوث والحساسات مرسومين رمادي وما إلهم تشيك. بس لا تنسى GND الأردوينو يتوصل مع GND الدرايفر.</div>
+      <div class="chk-list" id="lstDrv"></div>
+      <div class="row" style="margin-top:10px"><button class="b sec" data-reset="drv">↺ تصفير</button></div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <h2 style="display:flex;justify-content:space-between;align-items:center">🔵 بلوتوث HC-05 / HC-06 <span class="cnt" id="cntBt">0/6</span></h2>
+        <div id="dgBt"></div>
+        <div class="chk-list" id="lstBt"></div>
+        <div class="row" style="margin-top:10px"><button class="b sec" data-reset="bt">↺ تصفير</button></div>
+        <div class="hint">LED الموديول: HC-05 غير مقترن = وميض سريع، <b>مقترن ومتصل = وميضتين كل ~2 ثانية</b>، وميض بطيء كل 2 ثانية = وضع AT (غلط). HC-06: يومض لحد ما يتصل وبعدها بيثبت.</div>
+
+        <h3 class="sub">🧪 تأكد إن البلوتوث شغّال</h3>
+        <div class="row">
+          <button class="b" id="btConnect">🔌 اتصل</button>
+          <button class="b ok" id="btTest">▶ فحص سريع (20 Ping)</button>
+          <button class="b sec" id="btEndure">⏱ اختبار تحمّل 30 ثانية</button>
+        </div>
+        <div id="btSteps"></div>
+        <div class="verdict" id="btVerdict"></div>
+        <h3 class="sub">⚙️ اختبار المحركات (ارفع السيارة عن الأرض)</h3>
+        <div class="row"><button class="b sec" id="btMotor">🔧 جرّب العجلات: أمام / خلف / يسار / يمين</button></div>
+        <div class="hint" id="btMotorMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="display:flex;justify-content:space-between;align-items:center">📡 حساسات المسافة (HC-SR04) <span class="cnt" id="cntSens">—</span></h2>
+        <div class="row">
+          <select id="g-sens" data-p>
+            <option value="none">بدون حساسات</option>
+            <option value="front">حساس أمامي</option>
+            <option value="rear">حساس خلفي</option>
+            <option value="both">أمامي + خلفي</option>
+          </select>
+        </div>
+        <div class="hint hide" id="sensNone">ما في حساسات: السيارة بتمشي بدون حماية من الحواجز.</div>
+        <div id="svgF" class="hide"><h3 class="sub">الحساس الأمامي — قراءة حية: <b class="dF">—</b></h3><div id="dgF"></div></div>
+        <div id="svgR" class="hide"><h3 class="sub">الحساس الخلفي — قراءة حية: <b class="dR">—</b></h3><div id="dgR"></div></div>
+        <div class="chk-list" id="lstSens"></div>
+        <div class="row" style="margin-top:10px"><button class="b sec" data-reset="sens">↺ تصفير</button></div>
+        <div class="hint">بعد التوصيل والاتصال: قرّب إيدك من الحساس وشوف الرقم الحي فوق بيتغيّر. الأردوينو بيوقف بنفس الاتجاه إذا الحاجز أقرب من «مسافة الوقوف» (تحددها بتبويب الكود)، وبيبطّئ لنص السرعة قبلها.</div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -286,28 +384,81 @@ function log(m){ logEl.textContent+=m+"\n"; if(logEl.textContent.length>8000) lo
 /* ===================== Arduino code generator ===================== */
 const GF=[["baud","سرعة البلوتوث (baud)",9600],["rx","RX (من TXD)",10],["tx","TX (إلى RXD)",11],
   ["ena","ENA (PWM)",5],["in1","IN1",6],["in2","IN2",7],["enb","ENB (PWM)",3],["in3","IN3",8],["in4","IN4",9],
-  ["v","سرعة المشي الافتراضية %",70],["t","سرعة الدوران الافتراضية %",60],["min","MIN_PWM",70],["to","مهلة الأمان (ms)",800],["ramp","نعومة التسارع RAMP",12]];
+  ["v","سرعة المشي الافتراضية %",70],["t","سرعة الدوران الافتراضية %",60],["min","MIN_PWM",70],["to","مهلة الأمان (ms)",800],["ramp","نعومة التسارع RAMP",12],["ft","TRIG أمامي (A0=14)",14],["fe","ECHO أمامي (A1=15)",15],["rt","TRIG خلفي (A2=16)",16],["re","ECHO خلفي (A3=17)",17],["stop","مسافة الوقوف cm",20],["slow","مسافة التبطيء cm",40]];
 $("fgrid").innerHTML=GF.map(([k,l,d])=>`<label>${l}<input type="number" id="g-${k}" data-p value="${d}"></label>`).join("");
 
 function cfg(){
   const c={}; GF.forEach(([k,,d])=>{ const n=parseInt($("g-"+k).value); c[k]=isNaN(n)?d:n; });
-  c.invR=$("g-invR").checked; c.invL=$("g-invL").checked; c.usb=$("g-usb").checked; return c;
+  c.sens=$("g-sens").value; c.invR=$("g-invR").checked; c.invL=$("g-invL").checked; c.usb=$("g-usb").checked; return c;
 }
 function genIno(c){
+const useF=c.sens==="front"||c.sens==="both", useR=c.sens==="rear"||c.sens==="both", sensOn=useF||useR;
 const link=c.usb
  ? "#define LINK Serial   // وضع الاختبار عبر كيبل USB (افتح Serial Monitor)"
  : `#include <SoftwareSerial.h>
 SoftwareSerial bt(${c.rx}, ${c.tx});   // RX=${c.rx} (من TXD للموديول) ، TX=${c.tx} (إلى RXD عبر مقسم جهد)
 #define LINK bt`;
+const fBlk=`    int d = readCm(F_TRIG, F_ECHO);
+    distF = d;
+    if (d < STOP_CM) { if (nearF < 3) nearF++; } else nearF = 0;
+    bool bf = (nearF >= 2), sf = (d < SLOW_CM);
+    if (bf != blockF || sf != slowF) changed = true;
+    blockF = bf; slowF = sf;`;
+const rBlk=fBlk.replace(/F_TRIG/g,"R_TRIG").replace(/F_ECHO/g,"R_ECHO").replace(/distF/g,"distR").replace(/nearF/g,"nearR").replace(/blockF/g,"blockB").replace(/slowF/g,"slowB").replace(/bf/g,"br").replace(/sf/g,"sr");
+const sensDecl=sensOn?`
+// ---------- حساسات المسافة HC-SR04 ----------
+${useF?`const int F_TRIG = ${c.ft}, F_ECHO = ${c.fe};   // الحساس الأمامي
+`:""}${useR?`const int R_TRIG = ${c.rt}, R_ECHO = ${c.re};   // الحساس الخلفي
+`:""}const int STOP_CM = ${c.stop};   // حاجز أقرب من هيك = وقوف (بنفس الاتجاه بس)
+const int SLOW_CM = ${c.slow};   // حاجز أقرب من هيك = نص السرعة
+int  distF = 999, distR = 999;   // 999 = ما في حاجز
+byte nearF = 0, nearR = 0;
+unsigned long lastSense = 0, lastTelem = 0;
+bool senseTurn = false;
+`:"";
+const sensFns=sensOn?`
+int readCm(int trig, int echo) {
+  digitalWrite(trig, LOW);  delayMicroseconds(3);
+  digitalWrite(trig, HIGH); delayMicroseconds(10);
+  digitalWrite(trig, LOW);
+  unsigned long d = pulseIn(echo, HIGH, 15000);   // مهلة 15ms ≈ 2.5 متر
+  if (d == 0) return 999;
+  return (int)(d / 58);
+}
+
+void updateSensors(unsigned long now) {
+  if (now - lastSense < 60) return;
+  lastSense = now;
+  bool changed = false;
+${useF&&useR?`  if (senseTurn) {
+${fBlk}
+  } else {
+${rBlk}
+  }
+  senseTurn = !senseTurn;`:useF?`  {
+${fBlk}
+  }`:`  {
+${rBlk}
+  }`}
+  if (changed) applyDir(lastDir);
+  if (now - lastTelem >= 500 && LINK.available() == 0) {   // تقرير للتطبيق: D,أمام,خلف  (-1 = ما في حساس)
+    lastTelem = now;
+    LINK.print(F("D,")); LINK.print(${useF?"distF":"-1"}); LINK.print(','); LINK.println(${useR?"distR":"-1"});
+  }
+}
+`:"";
 return `/*
   سيارة تتحكم فيها من المتصفح (راس / يد / شي ملوّن / صوت)
   Arduino UNO + L298N + HC-05 / HC-06 / HM-10
 
-  البروتوكول:
+  البروتوكول (من التطبيق):
     F B L R G I H J = اتجاهات (أمام، خلف، يسار، يمين، أمام-يسار، أمام-يمين، خلف-يسار، خلف-يمين)
     S               = وقوف
     V<0-100>\\n      = سرعة المشي %
     W<0-100>\\n      = سرعة الدوران %
+    P               = فحص اتصال (الأردوينو بيرد PONG)
+    Q               = حالة (الأردوينو بيرد STAT,سرعة,دوران,حساسات)
+  من الأردوينو للتطبيق:  D,أمام,خلف = قراءة الحساسات بالسنتيمتر (إذا مفعّلة)
 */
 ${link}
 
@@ -325,12 +476,13 @@ const float ARC     = 0.35;     // سرعة العجلة الداخلية بال
 const unsigned long TIMEOUT_MS = ${c.to};   // ما وصل أمر؟ وقوف تلقائي
 const bool INVERT_RIGHT = ${c.invR};      // خليها true إذا المحرك الأيمن بيلف معكوس
 const bool INVERT_LEFT  = ${c.invL};      // خليها true إذا المحرك الأيسر بيلف معكوس
-
+${sensDecl}
 // ---------- متغيرات داخلية ----------
 int  targetL = 0, targetR = 0, curL = 0, curR = 0;
 char lastDir = 'S';
 char pendKey = 0; int pendNum = 0;
 unsigned long lastCmd = 0, lastRamp = 0;
+bool blockF = false, blockB = false, slowF = false, slowB = false;   // حالة الحواجز
 
 int pctToPwm(int pct) {
   if (pct <= 0) return 0;
@@ -354,6 +506,10 @@ int inner(int x) {                 // سرعة العجلة الداخلية ب�
 void applyDir(char c) {
   int v = pctToPwm(driveSpeed);
   int t = pctToPwm(turnSpeed);
+  bool fwd  = (c == 'F' || c == 'G' || c == 'I');
+  bool back = (c == 'B' || c == 'H' || c == 'J');
+  if ((fwd && blockF) || (back && blockB)) c = 'S';                                   // حاجز قريب: وقوف
+  else if ((fwd && slowF) || (back && slowB)) v = (v > 0) ? max(MIN_PWM, v / 2) : 0;  // حاجز: نص السرعة
   switch (c) {
     case 'F': targetL =  v;        targetR =  v;        break;  // أمام
     case 'B': targetL = -v;        targetR = -v;        break;  // خلف
@@ -373,7 +529,7 @@ int stepTo(int c, int t) {
   if (c > t) return max(c - RAMP, t);
   return c;
 }
-
+${sensFns}
 void handleByte(char c) {
   if (pendKey) {                   // عم نقرأ رقم بعد V أو W
     if (c >= '0' && c <= '9') { pendNum = pendNum * 10 + (c - '0'); return; }
@@ -382,6 +538,12 @@ void handleByte(char c) {
     pendKey = 0;
     applyDir(lastDir);             // طبّق السرعة الجديدة فوراً
     if (c == '\\n' || c == '\\r') return;
+  }
+  if (c == 'P') { LINK.println(F("PONG")); return; }          // فحص الاتصال
+  if (c == 'Q') {                                             // فحص الكود المرفوع
+    LINK.print(F("STAT,")); LINK.print(driveSpeed); LINK.print(','); LINK.print(turnSpeed);
+    LINK.println(F(",${c.sens}"));
+    return;
   }
   if (c == 'V' || c == 'W') { pendKey = c; pendNum = 0; return; }
   if (c == '\\n' || c == '\\r' || c == ' ') return;
@@ -393,7 +555,7 @@ void handleByte(char c) {
 void setup() {
   pinMode(ENA, OUTPUT); pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
   pinMode(ENB, OUTPUT); pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);
-  LINK.begin(${c.baud});
+${useF?"  pinMode(F_TRIG, OUTPUT); pinMode(F_ECHO, INPUT);\n":""}${useR?"  pinMode(R_TRIG, OUTPUT); pinMode(R_ECHO, INPUT);\n":""}  LINK.begin(${c.baud});
   applyDir('S');
   setMotor(ENA, IN1, IN2, 0, INVERT_RIGHT);
   setMotor(ENB, IN3, IN4, 0, INVERT_LEFT);
@@ -404,7 +566,7 @@ void loop() {
   while (LINK.available()) handleByte((char)LINK.read());
 
   unsigned long now = millis();
-  if (now - lastCmd > TIMEOUT_MS && (targetL != 0 || targetR != 0)) {   // أمان
+${sensOn?"  updateSensors(now);\n":""}  if (now - lastCmd > TIMEOUT_MS && (targetL != 0 || targetR != 0)) {   // أمان
     lastDir = 'S';
     applyDir('S');
   }
@@ -425,6 +587,7 @@ function renderIno(){
     ["L298N  ENB","D"+c.enb+" (شيل جمبر ENB)"],["L298N  IN3","D"+c.in3],["L298N  IN4","D"+c.in4],
     ["L298N  GND","GND الأردوينو + سالب البطارية (أرضي مشترك)"],["L298N  12V","موجب البطارية"]];
   $("wiring").innerHTML="<table><tr><th>الطرف</th><th>يتوصل بـ</th></tr>"+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")+"</table>";
+  if(typeof renderWire==="function") renderWire();
 }
 $("btnCopy").onclick=async()=>{
   try{ await navigator.clipboard.writeText($("inoCode").textContent); $("btnCopy").textContent="✅ تم النسخ"; }
@@ -454,7 +617,7 @@ renderIno();
 
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
-  ["app","ino","help"].forEach(t=>$("t-"+t).classList.toggle("hide",t!==b.dataset.t));
+  ["app","ino","wire","help"].forEach(t=>$("t-"+t).classList.toggle("hide",t!==b.dataset.t));
 });
 document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{
   $("vmax").value=b.dataset.sp; $("vmax").dispatchEvent(new Event("input")); });
@@ -489,8 +652,8 @@ async function readLoop(port){
     reader=port.readable.getReader();
     while(true){
       const {value,done}=await reader.read(); if(done) break;
-      buf+=dec.decode(value,{stream:true}); let i;
-      while((i=buf.indexOf("\n"))>=0){ const ln=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(ln) log("◀ "+ln); }
+      rxBytes+=value.length; buf+=dec.decode(value,{stream:true}); let i;
+      while((i=buf.indexOf("\n"))>=0){ const ln=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(ln) onLine(ln); }
     }
   }catch(e){} finally{ try{reader.releaseLock()}catch{} reader=null; }
 }
@@ -515,8 +678,8 @@ async function connectBLE(){
   const srv=await dev.gatt.connect(), svc=await srv.getPrimaryService(SVC), ch=await svc.getCharacteristic(CH);
   const dec=new TextDecoder(); let buf="";
   try{ await ch.startNotifications();
-    ch.addEventListener("characteristicvaluechanged",e=>{ buf+=dec.decode(e.target.value); let i;
-      while((i=buf.indexOf("\n"))>=0){ const ln=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(ln) log("◀ "+ln); } });
+    ch.addEventListener("characteristicvaluechanged",e=>{ rxBytes+=e.target.value.byteLength; buf+=dec.decode(e.target.value); let i;
+      while((i=buf.indexOf("\n"))>=0){ const ln=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(ln) onLine(ln); } });
   }catch{}
   dev.addEventListener("gattserverdisconnected",()=>{ if(link) onDisconnected(true); });
   const enc=new TextEncoder(); let chain=Promise.resolve(), pending=0;
@@ -611,6 +774,7 @@ $("dz").addEventListener("input",drawDead); drawDead();
 /* ===================== main output tick (20 Hz) ===================== */
 const TRACKING=["head","hand","color"];
 function tick(){
+  if(S.testing) return;
   const now=performance.now();
   const maxV=+$("vmax").value, maxW=+$("tmax").value, prop=$("prop").checked;
   let r={ax:0,ay:0,mx:1,my:1,stick:false};
@@ -870,8 +1034,214 @@ function simLoop(t){
 }
 requestAnimationFrame(simLoop);
 
+/* ===================== wiring checklist + BT test + distance ===================== */
+let rxBytes=0, pingWait=null, statWait=null, btRunning=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function onLine(ln){
+  if(ln==="PONG"){ if(pingWait) pingWait(); return; }
+  if(ln.startsWith("STAT,")){ if(statWait) statWait(ln.split(",")); return; }
+  if(ln.startsWith("D,")){ updDist(ln); return; }
+  log("◀ "+ln);
+}
+function updDist(ln){
+  const a=ln.split(","), f=parseInt(a[1]), r=parseInt(a[2]), stop=cfg().stop;
+  $("distCard").classList.remove("hide");
+  const show=(v,cls,bar)=>{
+    const txt=isNaN(v)||v<0?"—":v>=999?">250 cm":v+" cm";
+    document.querySelectorAll("."+cls).forEach(e=>e.textContent=txt);
+    const b=$(bar), pct=(isNaN(v)||v<0||v>=999)?0:clamp(1-v/150,0,1)*100;
+    b.style.width=pct+"%";
+    b.style.background=(v>=0&&v<=stop)?"var(--bad)":(v>=0&&v<stop*2)?"var(--warn)":"var(--ok)";
+  };
+  show(f,"dF","dBarF"); show(r,"dR","dBarR");
+}
+
+/* ---- Bluetooth self-test ---- */
+function pingOnce(timeout=800){
+  return new Promise(res=>{
+    const t0=performance.now();
+    const to=setTimeout(()=>{ pingWait=null; res(null); },timeout);
+    pingWait=()=>{ clearTimeout(to); pingWait=null; res(performance.now()-t0); };
+    send("P");
+  });
+}
+async function runBtTest(n,gap){
+  if(btRunning) return;
+  const out=$("btVerdict");
+  const st=["الاتصال مفتوح","بيانات واصلة من الأردوينو","رد الأردوينو على Ping (ذهاب وإياب)","الكود المرفوع صحيح (سرعة + حالة)"].map(t=>({t,s:"wait",d:""}));
+  const ICON={wait:"○",run:"⏳",ok:"✅",warn:"⚠️",bad:"❌"};
+  const draw=()=>{ $("btSteps").innerHTML=st.map(x=>`<div class="tstep ${x.s}"><i>${ICON[x.s]}</i><b>${x.t}</b><span>${x.d}</span></div>`).join(""); };
+  const verdict=(cls,html)=>{ out.className="verdict "+cls; out.innerHTML=html; };
+  btRunning=true; verdict("",""); draw();
+  try{
+    if(!link){ st[0].s="bad"; st[0].d="غير متصل"; draw(); verdict("bad","اتصل أولاً: اضغط «اتصل» فوق وبعدين أعد الفحص."); return; }
+    st[0].s="ok"; st[0].d=link.name; if(S.armed) setArmed(false);
+    rxBytes=0; st[2].s="run"; draw();
+    let ok=0,sum=0,max=0;
+    for(let i=0;i<n;i++){
+      const ms=await pingOnce();
+      if(ms!==null){ ok++; sum+=ms; if(ms>max) max=ms; }
+      st[2].d=ok+"/"+(i+1); if(i%4===0||i===n-1) draw();
+      if(!link) break;
+      await sleep(gap);
+    }
+    const avg=ok?Math.round(sum/ok):0;
+    st[1].s=rxBytes>0?"ok":"bad"; st[1].d=rxBytes+" بايت";
+    st[2].s=ok===n?"ok":ok>=n*0.9?"warn":"bad";
+    st[2].d=ok+"/"+n+(ok?" · متوسط "+avg+"ms · أقصى "+Math.round(max)+"ms":"");
+    let statOk=false;
+    if(ok>0&&link){
+      st[3].s="run"; draw();
+      const stat=await new Promise(res=>{
+        const to=setTimeout(()=>{ statWait=null; res(null); },1500);
+        statWait=a=>{ clearTimeout(to); statWait=null; res(a); };
+        send("V55\nQ");
+      });
+      statOk=!!stat&&parseInt(stat[1])===55;
+      st[3].s=statOk?"ok":"bad"; st[3].d=statOk?"V55 ✓ · حساسات: "+(stat[3]||"?"):"ما رد على Q";
+      sentV=-1; sentW=-1;
+    }else{ st[3].s="bad"; st[3].d="—"; }
+    draw();
+    const tail="<br><small>الفحص بيثبت سلامة الاتصال لحظة الاختبار. «اختبار التحمّل» بيتأكد من ثباته، و«اختبار المحركات» من العجلات.</small>";
+    if(ok===n&&statOk) verdict("ok",`✅ <b>البلوتوث شغّال 100%</b> — ${n}/${n} ردود، متوسط ${avg}ms. الاتصال سليم بالاتجاهين والكود الصحيح مرفوع.`+tail);
+    else if(ok===0&&rxBytes===0) verdict("bad",`❌ ما وصل ولا بايت من الأردوينو. افحص بالترتيب:<ol>
+      <li>TXD و RXD مبدّلين؟ (TXD الموديول ← D${cfg().rx} ، RXD الموديول ← D${cfg().tx} عبر المقسم)</li>
+      <li>مقسم الجهد على RXD ناقص أو غلط.</li>
+      <li>الموديول مش مقترن/مش متصل (شوف وميض الـ LED بالرسمة فوق) أو بوضع AT (وميض بطيء).</li>
+      <li>الكود مش مرفوع على الأردوينو، أو اخترت منفذ COM غلط (جرّب الثاني).</li></ol>`+tail);
+    else if(ok===0) verdict("bad",`❌ بيوصل شي (${rxBytes} بايت) بس مش مفهوم. غالباً <b>سرعة (baud) غلط</b>: خليها 9600 بالتطبيق وبالكود وبالموديول، أو الكود المرفوع قديم بدون Ping — ارفع الكود الجديد.`+tail);
+    else if(ok<n) verdict("warn",`⚠️ الرد متقطع: ${ok}/${n}. الأسباب الأشهر: تغذية ضعيفة للموديول (بطارية فاضية أو أسلاك رفيعة — جرّب كاب 100µF بين VCC وGND)، بعد أو حواجز، أو أسلاك D${cfg().rx}/D${cfg().tx} مرتخية.`+tail);
+    else verdict("warn",`⚠️ الاتصال سليم (${n}/${n}) بس الكود المرفوع قديم أو ناقص (ما فهم V وQ). انسخ الكود الجديد من تبويب «كود الأردوينو» وارفعه.`+tail);
+  }finally{ btRunning=false; }
+}
+async function motorTest(){
+  const m=$("btMotorMsg");
+  if(!link){ m.textContent="اتصل أولاً."; return; }
+  if(!confirm("ارفع السيارة عن الأرض (العجلات بالهوا) قبل الاختبار. بدك تكمل؟")) return;
+  if(S.armed) setArmed(false);
+  S.testing=true;
+  try{
+    send("V40\nW40\n");
+    const steps=[["F","أمام","الاتنين لقدّام"],["B","خلف","الاتنين لورا"],["L","دوران يسار","اليمين لقدام + اليسار لورا"],["R","دوران يمين","اليسار لقدام + اليمين لورا"]];
+    for(const [c,nm,hint] of steps){
+      m.textContent="⏳ "+nm+" — المفروض: "+hint;
+      for(let i=0;i<7;i++){ send(c); await sleep(100); }
+      send("S"); await sleep(600);
+    }
+    m.textContent="✅ خلص. إذا عجلة لفت معكوس: فعّل «عكس المحرك» بتبويب الكود (أو بدّل سلكيها بالدرايفر).";
+  }finally{ send("S"); S.testing=false; sentV=-1; sentW=-1; sentCmd=""; }
+}
+$("btConnect").onclick=()=>{ if(!link) $("btnConn").click(); };
+$("btTest").onclick=()=>runBtTest(20,120);
+$("btEndure").onclick=()=>runBtTest(150,200);
+$("btMotor").onclick=motorTest;
+
+/* ---- wiring checklist ---- */
+function pinName(n){ return n>=14?"A"+(n-14):"D"+n; }
+function wireLists(){
+  const c=cfg(), L={};
+  L.drv=[["mR","OUT1 + OUT2 ← أسلاك المحرك الأيمن"],["mL","OUT3 + OUT4 ← أسلاك المحرك الأيسر"],
+    ["ena",`ENA ← ${pinName(c.ena)} (وشيل جمبر ENA)`],["in1",`IN1 ← ${pinName(c.in1)}`],["in2",`IN2 ← ${pinName(c.in2)}`],
+    ["in3",`IN3 ← ${pinName(c.in3)}`],["in4",`IN4 ← ${pinName(c.in4)}`],["enb",`ENB ← ${pinName(c.enb)} (وشيل جمبر ENB)`]];
+  L.bt=[["bTx",`TXD (الموديول) ← ${pinName(c.rx)}`],
+    ["bRx",`RXD (الموديول) ← ${pinName(c.tx)} عبر مقسم جهد`],
+    ["bDiv",`المقسم: 1kΩ بين ${pinName(c.tx)} وRXD ، و2kΩ بين RXD وGND`],
+    ["bLed","LED الموديول بيومض (وصلته كهرباء)"],["bPair","اقترنت (Pair) من بلوتوث الجهاز — كلمة السر 1234 أو 0000"],
+    ["bBaud",`سرعة الموديول ${c.baud} مطابقة للكود وللتطبيق`]];
+  const f=c.sens==="front"||c.sens==="both", r=c.sens==="rear"||c.sens==="both";
+  const sens=(p,tr,ec,nm)=>[[p+"Trig",`${nm}: TRIG ← ${pinName(tr)}`],[p+"Echo",`${nm}: ECHO ← ${pinName(ec)}`]];
+  L.sens=[].concat(f?sens("f",c.ft,c.fe,"الأمامي"):[],r?sens("r",c.rt,c.re,"الخلفي"):[]);
+  return L;
+}
+function setChk(k,v){
+  saved.chk=saved.chk||{}; saved.chk[k]=!!v;
+  try{ localStorage.setItem(LS,JSON.stringify(saved)); }catch{}
+  renderWire();
+}
+function renderWire(){
+  const L=wireLists(), chk=(saved.chk=saved.chk||{});
+  const mk=(id,cnt,arr)=>{
+    const el=$(id); if(!el) return;
+    el.innerHTML=arr.map(([k,t])=>`<label class="ck item"><input type="checkbox" data-k="${k}" ${chk[k]?"checked":""}><span>${t}</span></label>`).join("");
+    const n=arr.filter(([k])=>chk[k]).length, ce=$(cnt);
+    ce.textContent=arr.length?(n+"/"+arr.length+(n===arr.length?" ✓":"")):"—"; ce.classList.toggle("ok",arr.length>0&&n===arr.length);
+  };
+  mk("lstDrv","cntDrv",L.drv); mk("lstBt","cntBt",L.bt); mk("lstSens","cntSens",L.sens);
+  document.querySelectorAll(".pt[data-k]").forEach(g=>g.classList.toggle("on",!!chk[g.dataset.k]));
+  const s=$("g-sens").value;
+  $("svgF").classList.toggle("hide",!(s==="front"||s==="both"));
+  $("svgR").classList.toggle("hide",!(s==="rear"||s==="both"));
+  $("sensNone").classList.toggle("hide",s!=="none");
+}
+document.addEventListener("click",e=>{
+  const g=e.target.closest&&e.target.closest(".pt[data-k]");
+  if(g){ setChk(g.dataset.k,!(saved.chk&&saved.chk[g.dataset.k])); return; }
+  const rb=e.target.closest&&e.target.closest("[data-reset]");
+  if(rb){ const L=wireLists(); (L[rb.dataset.reset]||[]).forEach(([k])=>{ if(saved.chk) delete saved.chk[k]; }); setChk("_x",false); }
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t&&t.matches&&t.matches("input[type=checkbox][data-k]")) setChk(t.dataset.k,t.checked);
+});
+$("g-sens").addEventListener("change",renderIno);
+
+/* ---- diagrams ---- */
+function pt(k,x,y,lab,pos,dark){
+  const lx=pos==="l"?-20:pos==="r"?20:0, ly=pos==="a"?-19:pos==="b"?32:5, cl=(pos==="l"?" l":pos==="r"?" r":"")+(dark?" d":"");
+  return `<g class="pt" data-k="${k}" transform="translate(${x} ${y})"><circle r="13"/><path class="tick" d="M-6 0L-2 5L7-6"/><text class="plab${cl}" x="${lx}" y="${ly}">${lab}</text></g>`;
+}
+function np(x,y,lab,pos,dark){
+  const ly=pos==="a"?-15:22;
+  return `<g transform="translate(${x} ${y})"><circle r="8" fill="#9aa3b8" stroke="#4a5268" stroke-width="2"/>${lab?`<text class="plab${dark?" d":""}" y="${ly}">${lab}</text>`:""}</g>`;
+}
+function svgL298(){
+  // مرسومة بنفس وضعية الصورة: الهيدر فوق، كتلة الطاقة فوق يمين، مخرجين يسار ومخرجين يمين، الشريحة تحت
+  let s=`<svg class="dg" viewBox="0 0 400 350" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="8" width="384" height="334" rx="16" fill="#d62f2f" stroke="#9c1c1c" stroke-width="3"/>`;
+  [[26,26],[374,26],[26,324],[374,324]].forEach(([x,y])=>{ s+=`<circle cx="${x}" cy="${y}" r="7" fill="#f3f6fc" stroke="#9c1c1c" stroke-width="2"/>`; });
+  // هيدر التحكم
+  s+=`<rect x="30" y="26" width="214" height="30" rx="4" fill="#20232b"/>`;
+  s+=`<rect x="34" y="12" width="26" height="12" rx="3" fill="#f2c200" stroke="#8a6d00" stroke-width="1.5"/>`;
+  s+=`<rect x="214" y="12" width="26" height="12" rx="3" fill="#f2c200" stroke="#8a6d00" stroke-width="1.5"/>`;
+  [["ena","ENA"],["in1","IN1"],["in2","IN2"],["in3","IN3"],["in4","IN4"],["enb","ENB"]].forEach(([k,l],i)=>{ s+=pt(k,47+i*36,41,l,"b"); });
+  // كتلة الطاقة (3 براغي) — غير مشمولة بالتشيك
+  s+=`<rect x="258" y="22" width="122" height="52" rx="5" fill="#2d6fdb"/>`+np(284,44,"")+np(319,44,"")+np(354,44,"");
+  s+=`<text class="plab" x="319" y="92">12V · GND · 5V</text>`;
+  // مخرجات المحركات
+  s+=`<rect x="12" y="132" width="50" height="92" rx="6" fill="#2d6fdb"/><rect x="338" y="132" width="50" height="92" rx="6" fill="#2d6fdb"/>`;
+  s+=pt("mR",37,154,"OUT1","r")+pt("mR",37,202,"OUT2","r")+pt("mL",363,154,"OUT3","l")+pt("mL",363,202,"OUT4","l");
+  // مكثفات
+  s+=`<circle cx="160" cy="150" r="34" fill="#c9ced8" stroke="#7d8597" stroke-width="3"/><path d="M160 116 A34 34 0 0 0 160 184 Z" fill="#2b303b"/>`;
+  s+=`<circle cx="240" cy="188" r="34" fill="#c9ced8" stroke="#7d8597" stroke-width="3"/><path d="M240 154 A34 34 0 0 0 240 222 Z" fill="#2b303b"/>`;
+  // الشريحة والمبرّد
+  s+=`<rect x="110" y="250" width="180" height="82" rx="6" fill="#20232b"/><rect x="130" y="266" width="140" height="50" rx="4" fill="#cfd5de"/><circle cx="200" cy="291" r="9" fill="#8a92a3"/>`;
+  s+=`<text class="tl" x="200" y="245" style="font-size:12px">L298N</text>`;
+  return s+"</svg>";
+}
+function svgBT(){
+  // موديول بـ4 أرجل: GND VCC TXD RXD
+  let s=`<svg class="dg" viewBox="0 0 400 262" xmlns="http://www.w3.org/2000/svg"><rect x="70" y="8" width="260" height="130" rx="10" fill="#1b4f9c" stroke="#103465" stroke-width="3"/>`;
+  s+=`<rect x="95" y="24" width="120" height="64" rx="4" fill="#cfd5de" stroke="#8a92a3" stroke-width="2"/><text x="155" y="62" text-anchor="middle" font-size="15" font-weight="800" fill="#2b3245">HC-05/06</text>`;
+  s+=`<path d="M232 30 l12 -14 l12 28 l12 -28 l12 28 l12 -14" fill="none" stroke="#f2c200" stroke-width="3"/><circle cx="290" cy="72" r="7" fill="#ff4d4d" stroke="#8a1c1c" stroke-width="2"/><text x="290" y="96" text-anchor="middle" font-size="10" fill="#fff">LED</text>`;
+  s+=np(125,128,"GND","b",1)+np(185,128,"VCC","b",1)+pt("bTx",245,128,"TXD","b",1)+pt("bRx",305,128,"RXD","b",1);
+  s+=`<rect x="276" y="184" width="58" height="14" rx="3" fill="#e9d8a6" stroke="#8a7a3a" stroke-width="1.5"/><text x="305" y="195" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3f10">1k + 2k</text>`;
+  s+=pt("bDiv",305,220,"المقسم","b",1);
+  return s+"</svg>";
+}
+function svgSonar(p){
+  let s=`<svg class="dg" viewBox="0 0 300 195" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="8" width="260" height="100" rx="8" fill="#1b6fb8" stroke="#0f4676" stroke-width="3"/>`;
+  [95,205].forEach(cx=>{ s+=`<circle cx="${cx}" cy="58" r="34" fill="#c9ced8" stroke="#7d8597" stroke-width="3"/><circle cx="${cx}" cy="58" r="21" fill="#3a3f4a"/>`; });
+  s+=`<rect x="77" y="108" width="6" height="16" fill="#c9a227"/>`+np(80,136,"VCC","b",1);
+  s+=`<rect x="127" y="108" width="6" height="16" fill="#c9a227"/>`+pt(p+"Trig",130,136,"TRIG","b",1);
+  s+=`<rect x="177" y="108" width="6" height="16" fill="#c9a227"/>`+pt(p+"Echo",180,136,"ECHO","b",1);
+  s+=`<rect x="227" y="108" width="6" height="16" fill="#c9a227"/>`+np(230,136,"GND","b",1);
+  return s+"</svg>";
+}
+function buildDiagrams(){
+  $("dgDrv").innerHTML=svgL298(); $("dgBt").innerHTML=svgBT(); $("dgF").innerHTML=svgSonar("f"); $("dgR").innerHTML=svgSonar("r");
+}
+
 /* ===================== init ===================== */
-setMode("head"); updGauge();
+setMode("head"); updGauge(); buildDiagrams(); renderWire();
 if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) setStatus("⚠️ الكاميرا تحتاج https أو localhost","warn");
 </script>
 </body>
