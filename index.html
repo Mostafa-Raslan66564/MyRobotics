@@ -126,7 +126,7 @@
 <nav class="path">
   <button class="lv on" data-l="1"><b>🧠</b><span>الدماغ</span><i class="st" id="st1">☆</i></button>
   <button class="lv" data-l="2"><b>🔌</b><span>الاتصال</span><i class="st" id="st2">☆</i></button>
-  <button class="lv" data-l="3"><b>🛞</b><span>العجلات</span><i class="st" id="st3">☆</i></button>
+  <button class="lv" data-l="3"><b>🔁</b><span>الترتيب</span><i class="st" id="st3">☆</i></button>
   <button class="lv" data-l="4"><b>🏁</b><span>القيادة</span><i class="st" id="st4">☆</i></button>
 </nav>
 
@@ -182,6 +182,7 @@
     <div class="msg" id="sigMsg"></div>
     <details><summary>😕 هل ينقطع الاتصال كثيرًا؟</summary>
       <div class="hint" style="margin-top:6px">
+        • لا تستخدم بطارية 9V المربعة؛ استخدم بطاريتَي 18650 (7.4V) أو 6 بطاريات AA.<br>
         • ركّب مكثفًا سعته 100µF بين طرفَي VCC وGND في وحدة البلوتوث؛ فهو يمنع الانقطاع عند عمل المحركات.<br>
         • ضع مكثفًا خزفيًا 0.1µF على طرفَي كل محرك لتقليل التشويش.<br>
         • تأكد من أن البطارية مشحونة، ومن أن أرضي (GND) الأردوينو والمشغّل متصلان معًا.<br>
@@ -206,15 +207,19 @@
 
 <section id="L3" class="lvl hide">
   <div class="card">
-    <h2>🛞 المرحلة الثالثة: لعبة اكتشاف العجلات</h2>
-    <div class="hint">ارفع السيارة عن الأرض. في كل جولة أشغّل سلكًا واحدًا، وتخبرني أي عجلة دارت وفي أي اتجاه. بعد ذلك يعرف التطبيق تلقائيًا العجلة اليمنى من اليسرى والأمامية من الخلفية.</div>
-    <div id="calGrid"></div>
-    <div class="msg" id="calMsg"></div>
+    <h2>🔁 المرحلة الثالثة: ترتيب أسلاك المشغّل</h2>
+    <div class="hint">ارفع السيارة عن الأرض، ثم اضغط «جرّب للأمام». إذا دارت العجلات للخلف، اختر الترتيب الآخر. احتمالان فقط، ولا حاجة إلى إعادة رفع الكود.</div>
     <div class="row">
+      <button class="dirb" data-order="0">➡️ مثل ما أدخلتها</button>
+      <button class="dirb" data-order="1">🔄 بالعكس</button>
+    </div>
+    <div class="msg" id="ordMsg"></div>
+    <div class="row">
+      <button class="sm" data-try="F">⬆️ جرّب للأمام</button>
       <button class="sm" id="btnMotor">🔧 اختبار: أمام / خلف / يسار / يمين</button>
-      <button class="sm" id="calReset">↺ أعد اللعبة</button>
     </div>
     <div class="hint center" id="btMotorMsg"></div>
+    <div class="hint">• للأمام صحيح لكن اليمين واليسار معكوسان؟ بدّل سلكَي المحركين على المشغّل بين OUT1/OUT2 وOUT3/OUT4.<br>• جهة واحدة فقط تدور عكس الأخرى؟ اقلب سلكَي محرك تلك الجهة.</div>
   </div>
   <button class="big" data-go="4">المرحلة التالية ➡</button>
 </section>
@@ -296,7 +301,7 @@ const $=id=>document.getElementById(id);
 const clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // ثوابت اللعبة: إصدار الكود، السقف الآمن للسرعة، مستويات السرعة، الحساسية، منطقة التوقف، تسامح اللون
-const CODE_VER=4, CAP=85, SPEEDS=[35,60,85], GAIN=1.2, SMOOTH=0.4, DZ=0.3, TOL=30;
+const CODE_VER=5, CAP=85, SPEEDS=[35,60,85], GAIN=1.2, SMOOTH=0.4, DZ=0.3, TOL=30;
 
 /* ===================== التخزين ===================== */
 const LS="carctl.v3"; let saved=null;
@@ -394,21 +399,20 @@ SoftwareSerial bt(${c.rx}, ${c.tx});
 #define LINK bt`}
 
 const int pinIn[4] = {${c.in1}, ${c.in2}, ${c.in3}, ${c.in4}};
-byte roleIdx[4] = {0, 1, 2, 3};      // الأدوار: أمامي-أيمن، خلفي-أيمن، أمامي-أيسر، خلفي-أيسر (يضبطها التطبيق)
+bool reversed = ${orderRev()};              // الترتيب: false = مثل ما أدخلتَ الأرقام، true = بالعكس
 byte duty[4]     = {0, 0, 0, 0};
 byte lastDuty[4] = {255, 255, 255, 255};
 bool hw[4];                          // هل في الرجل تعديل عرض نبضة (PWM) فعلي؟ وإلا نحاكيه برمجيًا
 
 int driveSpeed = 60, turnSpeed = 50, speedCap = ${CAP};
-const int MIN_PWM = 70, MAX_PWM = 255, RAMP = 12;
+const int MIN_PWM = 70, MAX_PWM = 255, RAMP = 5;   // تسارع ناعم لتقليل سحب التيار المفاجئ
 const float ARC = 0.35;
 const unsigned long TIMEOUT_MS = 1000;   // مهلة توقف الأمان (التطبيق يرسل كل 250 مللي ثانية)
 
 int targetL = 0, targetR = 0, curL = 0, curR = 0;
 char lastDir = 'S';
 char pendKey = 0; int pendNum = 0;
-unsigned long lastCmd = 0, lastRamp = 0, testUntil = 0, lastHb = 0, lastRxMs = 0, lastOvf = 0;
-int testIdx = -1;
+unsigned long lastCmd = 0, lastRamp = 0, lastHb = 0, lastRxMs = 0, lastOvf = 0;
 
 bool isPwmPin(int p) { return p == 3 || p == 5 || p == 6 || p == 9 || p == 10 || p == 11; }
 
@@ -438,7 +442,8 @@ void stopAll() {
 
 // قيمة v بين -255 و255، والموجب يعني الدوران إلى الأمام
 void driveSide(bool right, int v) {
-  byte f = roleIdx[right ? 0 : 2], b = roleIdx[right ? 1 : 3];
+  int f = right ? 0 : 2, b = f + 1;
+  if (reversed) { f = 3 - f; b = 3 - b; }
   int pw = abs(v); if (pw > 255) pw = 255;
   duty[f] = v > 0 ? pw : 0;
   duty[b] = v < 0 ? pw : 0;
@@ -474,38 +479,19 @@ int stepTo(int c, int t) {
   return c;
 }
 
-// اختبار رجل واحدة: تشغيل سلك واحد فقط لنصف ثانية تقريبًا
-void startTest(int n) {
-  if (n < 1 || n > 4) return;
-  targetL = targetR = curL = curR = 0;
-  for (int i = 0; i < 4; i++) duty[i] = 0;
-  testIdx = n - 1; testUntil = millis() + 600;
-  duty[testIdx] = min(255, MIN_PWM + 60);
-  LINK.print(F("TEST,")); LINK.println(n);
-}
-
-// ربط الأرجل بالأدوار بعد لعبة العجلات
-void setMap(int n) {
-  int r[4] = { n / 1000 % 10, n / 100 % 10, n / 10 % 10, n % 10 };
-  bool ok = true;
-  for (int i = 0; i < 4; i++) {
-    if (r[i] < 1 || r[i] > 4) ok = false;
-    for (int j = 0; j < i; j++) if (r[i] == r[j]) ok = false;
-  }
-  if (!ok) { LINK.println(F("MAP,ERR")); return; }
+// تغيير الترتيب من التطبيق: M0 = مثل ما هو، M1 = بالعكس
+void setOrder(int n) {
   targetL = targetR = curL = curR = 0; stopAll();
-  for (int i = 0; i < 4; i++) roleIdx[i] = r[i] - 1;
-  LINK.print(F("MAP,")); LINK.println(n);
+  reversed = (n == 1);
 }
 
-// انتهاء قراءة رقم أمر (V أو W أو C أو T أو M)
+// انتهاء قراءة رقم أمر (V أو W أو C أو M)
 void finishNum() {
   switch (pendKey) {
     case 'V': driveSpeed = constrain(pendNum, 0, 100); break;
     case 'W': turnSpeed  = constrain(pendNum, 0, 100); break;
     case 'C': speedCap   = constrain(pendNum, 10, 100); break;
-    case 'T': startTest(pendNum); break;
-    case 'M': setMap(pendNum); break;
+    case 'M': setOrder(pendNum); break;
   }
   pendKey = 0;
 }
@@ -524,7 +510,7 @@ void handleByte(char c) {
     LINK.println(F(",${pinSig(c)}"));
     return;
   }
-  if (c == 'V' || c == 'W' || c == 'C' || c == 'T' || c == 'M') { pendKey = c; pendNum = 0; return; }
+  if (c == 'V' || c == 'W' || c == 'C' || c == 'M') { pendKey = c; pendNum = 0; return; }
   if (c == '\\n' || c == '\\r' || c == ' ') return;
   lastCmd = millis();
   lastDir = c;
@@ -545,11 +531,6 @@ void loop() {
   unsigned long now = millis();
   // SoftwareSerial نصف مزدوج: أثناء الإرسال يفقد بايتات واردة. إن امتلأ المخزن نبلّغ التطبيق
 ${c.hw?"":`  if (LINK.overflow() && now - lastOvf > 2000) { lastOvf = now; LINK.println(F("OVF")); }`}
-  if (testIdx >= 0) {                                    // أثناء الاختبار لا تتم قيادة
-    if (now >= testUntil) { for (int i = 0; i < 4; i++) duty[i] = 0; testIdx = -1; LINK.println(F("TEST,END")); }
-    refreshPins();
-    return;
-  }
   if (now - lastCmd > TIMEOUT_MS && (targetL != 0 || targetR != 0)) { lastDir = 'S'; applyDir('S'); }   // أمان: توقف عند انقطاع الأوامر
   if (now - lastRamp >= 10) {
     lastRamp = now;
@@ -590,7 +571,7 @@ function renderIno(){
     ["المشغّل GND","GND الأردوينو + سالب البطارية"],["المشغّل 12V","موجب البطارية"]];
   $("wiring").innerHTML="<table><tr><th>الطرف</th><th>يُوصَل بـ</th></tr>"+rows.map(r=>`<tr><td>${r[0]}</td><td dir="ltr" style="text-align:start">${r[1]}</td></tr>`).join("")+"</table>";
 }
-["pins","btrx","bttx"].forEach(id=>$(id).addEventListener("input",()=>{ checkPins(); renderIno(); renderCal(); }));
+["pins","btrx","bttx"].forEach(id=>$(id).addEventListener("input",()=>{ checkPins(); renderIno(); }));
 $("baud").addEventListener("change",renderIno);
 $("btnCopy").onclick=async()=>{
   const t=genIno(cfg());
@@ -621,7 +602,7 @@ function setStatus(t,k){ const s=$("status"); s.textContent=t; s.className="badg
 /* ===================== قناة الاتصال (تسلسلي / BLE) مع إعادة الاتصال التلقائية ===================== */
 let link=null, wantConn=false, reconnTimer=null, reconnN=0, reconnBusy=false, lastRx=0, lastPing=0, bleDev=null, closeP=Promise.resolve();
 let sentV=-1,sentW=-1,sentCmd="",tV=0,tW=0,tC=0,tSync=0, rxBytes=0, pingWait=null, statWait=null;
-let wPending=0, wFail=0, drops=[], connectedAt=0, rebootN=0, silentLogged=false;
+let everHeard=false, muteWarned=false, wPending=0, wFail=0, drops=[], connectedAt=0, rebootN=0, silentLogged=false;
 function chip(id,cls,txt){ const e=$(id); e.className="chip "+(cls||""); e.querySelector("b").textContent=txt; }
 function send(s,force){
   if(!link) return;
@@ -685,7 +666,8 @@ async function autoOpenSerial(){
   ports.sort((a,b)=>(key(b)===saved.lastPortInfo)-(key(a)===saved.lastPortInfo));
   for(const p of ports){
     let L=null;
-    try{ L=await openPort(p); link=L; const ms=await pingOnce(2500); if(ms!==null) return L; }catch(e){ log("فتح المنفذ: "+e.message); }
+    // منفذ وحيد ولم تصلنا من السيارة أي بيانات بعد: نُبقيه مفتوحًا بدل فتحه وإغلاقه باستمرار
+    try{ L=await openPort(p); link=L; const ms=await pingOnce(2500); if(ms!==null||(ports.length===1&&!everHeard)) return L; }catch(e){ log("فتح المنفذ: "+e.message); }
     link=null; if(L){ try{ await L.close(); }catch{} }
   }
   throw new Error("NOREPLY");
@@ -773,7 +755,7 @@ $("btnConn").onclick=async()=>{
     return;
   }
   const t=$("ttype").value;
-  wantConn=true; saved.wantConn=true; persist(); connUi("try","⏳ جارٍ الاتصال…");
+  everHeard=false; muteWarned=false; wantConn=true; saved.wantConn=true; persist(); connUi("try","⏳ جارٍ الاتصال…");
   try{ link=t==="ble"?await connectBLE():await connectSerial(t==="rfcomm"); onConnected(); }
   catch(e){ link=null;
     const cancelled=e.name==="NotFoundError"||/No port selected|cancel|chosen/i.test(e.message);
@@ -787,7 +769,10 @@ setInterval(()=>{
   if(gap>2500&&now-lastPing>2000){ lastPing=now; send("P"); }
   if(gap>5000&&!silentLogged){ silentLogged=true; log("تنبيه: لا بيانات واردة منذ 5 ثوانٍ"); }
   if(gap<=5000) silentLogged=false;
-  if(gap>12000) onDisconnected(true,"صمت السيارة أكثر من 12 ثانية بلا أي بيانات");
+  if(gap>15000){
+    if(everHeard) onDisconnected(true,"صمت السيارة أكثر من 15 ثانية بلا أي بيانات");
+    else if(!muteWarned){ muteWarned=true; notify("الاتصال مفتوح لكن السيارة لا ترد: تأكد من رفع الكود الجديد ومن سلكَي TXD وRXD","warn"); }
+  }
 },1000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&wantConn&&!link&&!reconnTimer) scheduleReconnect(false,300); });
 if("serial" in navigator) navigator.serial.addEventListener("connect",()=>{ if(wantConn&&!link){ clearTimeout(reconnTimer); reconnTimer=null; scheduleReconnect(false,500); } });
@@ -798,6 +783,7 @@ function bootConnect(){
 }
 
 function onLine(ln){
+  everHeard=true;
   if(ln==="HB"||ln.startsWith("HB")) return;
   if(ln==="PONG"){ if(pingWait) pingWait(); return; }
   if(ln.startsWith("STAT,")){ if(statWait) statWait(ln.split(",")); return; }
@@ -809,8 +795,6 @@ function onLine(ln){
     else log("◀ عملت السيارة");
     sendConfig(); return; }
   if(ln==="OVF"){ log("⚠️ مخزن استقبال الأردوينو امتلأ وضاعت بايتات (SoftwareSerial)"); return; }
-  if(ln.startsWith("MAP,")){ if(ln.includes("ERR")) notify("لم تقبل السيارة ترتيب العجلات — أعد لعبة العجلات","bad"); return; }
-  if(ln.startsWith("TEST,")) return;
   log("◀ "+ln);
 }
 function pingOnce(timeout=1000){
@@ -1164,60 +1148,23 @@ function simLoop(t){
 }
 requestAnimationFrame(simLoop);
 
-/* ===================== لعبة العجلات ===================== */
-let roles=Array.isArray(saved.roles)&&saved.roles.length===4?saved.roles:[1,2,3,4];
-let wz={tested:0,side:null};
-function carSvg(){
-  const w=(side,x,y)=>`<g class="wheel" data-side="${side}"><rect x="${x}" y="${y}" width="26" height="54" rx="7"/></g>`;
-  return `<svg viewBox="0 0 220 270" class="carpic"><text x="110" y="18" text-anchor="middle" class="cl">⬆️ الأمام</text>
-    <rect x="52" y="30" width="116" height="210" rx="22" fill="#dbe3ff" stroke="#8f9fde" stroke-width="3"/>
-    <rect x="72" y="52" width="76" height="46" rx="10" fill="#fff" stroke="#8f9fde" stroke-width="2"/>
-    ${w("L",20,42)}${w("L",20,176)}${w("R",174,42)}${w("R",174,176)}
-    <text x="33" y="150" text-anchor="middle" class="cl">يسار</text><text x="187" y="150" text-anchor="middle" class="cl">يمين</text></svg>`;
+/* ===================== ترتيب الأسلاك (احتمالان) ===================== */
+function orderRev(){ return saved.order===1; }
+function renderOrder(){
+  document.querySelectorAll("[data-order]").forEach(b=>b.style.opacity=(+b.dataset.order===(saved.order||0))?"1":".4");
+  $("ordMsg").className="msg ok"; $("ordMsg").textContent="✅ الترتيب الحالي: "+(orderRev()?"بالعكس":"مثل ما أدخلتها");
 }
-function renderCal(){
-  const c=cfg(); saved.cal=saved.cal||{};
-  const cal=saved.cal, cur=[1,2,3,4].find(i=>!cal["in"+i]), done=[1,2,3,4].filter(i=>cal["in"+i]).length;
-  let h=`<div class="dots">${[1,2,3,4].map(i=>`<span class="dot ${cal["in"+i]?"ok":i===cur?"cur":""}">${cal["in"+i]?"✓":i}</span>`).join("")}</div>`;
-  if(!cur){
-    h+=`<div class="bigok">🎉 أحسنت! أنهيت اللعبة</div><div class="hint center">عرف التطبيق وظيفة كل سلك، والسيارة جاهزة للقيادة!</div>`;
-  }else{
-    h+=`<div class="wzq">الجولة ${done+1} من 4 — السلك الموصول بالرجل <b>${pinName(c["in"+cur])}</b></div>`;
-    if(wz.tested!==cur) h+=`<button class="big" data-test="${cur}">▶ ١) شغّل هذا السلك</button><div class="hint center" style="margin-top:6px">يجب أن تكون السيارة <b>مرفوعة عن الأرض</b> ومتصلة. ستدور عجلة لمدة نصف ثانية تقريبًا.</div>`;
-    else if(!wz.side) h+=`<div class="wzq">٢) أي عجلة دارت؟ اضغط عليها 👇</div>${carSvg()}<div class="row"><button class="sm" data-nomove>🤷 لم تدر أي عجلة</button><button class="sm" data-retest>🔁 شغّله مرة أخرى</button></div>`;
-    else h+=`<div class="wzq">٣) العجلة ${wz.side==="R"?"اليمنى":"اليسرى"} — في أي اتجاه دارت؟</div><div class="row"><button class="dirb" data-dir="+">⬆️ إلى الأمام</button><button class="dirb" data-dir="-">⬇️ إلى الخلف</button></div><div class="row"><button class="sm" data-retest>🔁 شغّله مرة أخرى</button></div>`;
-  }
-  const g=$("calGrid"); if(g._h===h) return; g._h=h; g.innerHTML=h;
-}
-$("calGrid").addEventListener("click",e=>{
-  const cal=(saved.cal=saved.cal||{}), cur=[1,2,3,4].find(i=>!cal["in"+i]);
-  if(e.target.closest("[data-test]")||e.target.closest("[data-retest]")){ if(cur) calTest(cur); return; }
-  if(e.target.closest("[data-nomove]")){ wz.tested=0; wz.side=null; renderCal(); notify("إن لم تدر أي عجلة: تأكد من توصيل البطارية، ومن أن السلك على الرجل "+pinName(cfg()["in"+cur])+"، ومن رفع الكود الحديث","warn"); return; }
-  const sd=e.target.closest("[data-side]"); if(sd){ wz.side=sd.dataset.side; renderCal(); return; }
-  const dr=e.target.closest("[data-dir]"); if(dr&&cur&&wz.side){
-    cal["in"+cur]=wz.side+dr.dataset.dir; persist(); wz={tested:0,side:null}; renderCal(); calApply(); beep(660); }
+document.querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>{
+  saved.order=+b.dataset.order; persist(); renderOrder(); renderIno(); sendConfig(); if(link) mark("cal","تم ضبط الترتيب! 🔁");
 });
-$("calReset").onclick=()=>{ saved.cal={}; wz={tested:0,side:null}; persist(); renderCal(); $("calMsg").textContent=""; $("calMsg").className="msg"; };
-async function calTest(i){
-  if(!link){ notify("أيقظ السيارة أولًا (المرحلة الثانية)","warn"); return; }
-  if(!saved.calWarned){ if(!confirm("ارفع السيارة عن الأرض (لتكون العجلات في الهواء) قبل الاختبار. هل تريد المتابعة؟")) return; saved.calWarned=1; persist(); }
+document.querySelector("[data-try]").onclick=async()=>{
+  if(!link){ $("btMotorMsg").textContent="أيقظ السيارة أولًا."; return; }
   if(S.armed) setArmed(false);
-  wz.tested=i; wz.side=null; renderCal();
-  S.testing=true; send("T"+i+"\n",true);
-  await sleep(900); S.testing=false; sentCmd="";
-}
-function calApply(silent){
-  const cal=saved.cal||{}, found={}, m=$("calMsg");
-  [1,2,3,4].forEach(i=>{ const v=cal["in"+i]; if(v) (found[v]=found[v]||[]).push(i); });
-  const need=["R+","R-","L+","L-"], miss=need.filter(k=>!found[k]);
-  if(need.some(k=>found[k]&&found[k].length>1)){ m.className="msg bad"; m.textContent="❌ سلكان أعطيا الإجابة نفسها — اضغط «أعد اللعبة» وانتبه أكثر."; return; }
-  if(miss.length){ m.className="msg"; m.textContent=""; return; }
-  roles=[found["R+"][0],found["R-"][0],found["L+"][0],found["L-"][0]]; saved.roles=roles; persist();
-  m.className="msg ok"; m.textContent="✅ انتهينا! صارت السيارة تعرف اليمين من اليسار والأمام من الخلف.";
-  if(link) sendConfig();
-  if(!silent) mark("cal","تعرّفنا على جميع العجلات! 🛞");
-  else if(!saved.done.cal){ saved.done.cal=true; persist(); hud(); }
-}
+  S.testing=true;
+  try{ send("V40\n",true); for(let i=0;i<8;i++){ send("F",true); await sleep(100); } }
+  finally{ send("S",true); S.testing=false; sentV=-1; sentCmd=""; }
+};
+
 async function motorTest(){
   const m=$("btMotorMsg");
   if(!link){ m.textContent="أيقظ السيارة أولًا."; return; }
@@ -1232,7 +1179,7 @@ async function motorTest(){
       for(let i=0;i<7;i++){ send(c,true); await sleep(100); }
       send("S",true); await sleep(600);
     }
-    m.textContent="✅ انتهى الاختبار. إن كان شيء معكوسًا فأعد لعبة العجلات بانتباه.";
+    m.textContent="✅ انتهى الاختبار. إن كان الأمام معكوسًا فاختر الترتيب الآخر.";
   }finally{ send("S",true); S.testing=false; sentV=-1; sentW=-1; sentCmd=""; }
 }
 $("btnMotor").onclick=motorTest;
@@ -1240,13 +1187,13 @@ $("btnMotor").onclick=motorTest;
 /* ===================== إرسال الإعدادات إلى السيارة ===================== */
 function sendConfig(){
   if(!link) return;
-  send("C"+CAP+"\n"+(new Set(roles).size===4?"M"+roles.join("")+"\n":""),true);
+  send("C"+CAP+"\nM"+(saved.order||0)+"\n",true);
   sentV=sentW=-1;
 }
 
 /* ===================== التهيئة الأولية ===================== */
 document.querySelectorAll("#speeds button").forEach(b=>b.classList.toggle("on",+b.dataset.s===S.spd));
-setMode("head"); checkPins(); renderIno(); renderCal(); if(saved.cal) calApply(true); hud(); connUi("off");
+setMode("head"); checkPins(); renderOrder(); renderIno(); hud(); connUi("off");
 if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) setStatus("⚠️ تحتاج الكاميرا إلى https أو localhost","warn");
 bootConnect();
 </script>
