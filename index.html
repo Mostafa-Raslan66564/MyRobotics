@@ -138,12 +138,31 @@
     <div class="hint">تُنجَز هذه المرحلة <b>مرة واحدة فقط</b>. اكتب أرقام الأرجل التي وصلتَ بها أسلاك المشغّل (أربعة أرقام بأي ترتيب)، وسأتولى تجهيز كل ما عدا ذلك تلقائيًا.</div>
     <input type="text" id="pins" data-p class="pinsin" value="6 7 8 9" inputmode="numeric" autocomplete="off">
     <div class="msg" id="pinsMsg"></div>
+    <div class="row"><label class="hint">كم عدد مشغّلات المحركات لديك؟ <select id="ndrv" data-p><option value="1">1</option><option value="2">2</option></select></label></div>
+    <div id="drv2Box">
+      <div class="row"><label class="hint">أرجل المشغّل الثاني (IN1 إلى IN4) <input type="text" id="pins2" data-p placeholder="فارغة = نفس أرجل الأول" style="width:200px;text-align:center;direction:ltr"></label></div>
+      <div class="hint">يجب أن يتصل بكل مشغّل محرك يمين ومحرك يسار (مثلاً: واحد للأمام وواحد للخلف). إن وصلتَ مداخل المشغّلَين على نفس الأرجل (IN1 مع IN1 وهكذا) فاترك الخانة فارغة.</div>
+      <div class="msg" id="drvMsg"></div>
+    </div>
     <div class="hint" style="margin-top:14px">منفذا البلوتوث في الأردوينو. إن لم تغيّرهما يبقيان على الوضع الافتراضي: <b>RX = 0</b> و<b>TX = 1</b>.</div>
     <div class="row">
       <label class="hint">RX (يُوصَل بـ TXD البلوتوث) <input type="text" id="btrx" data-p value="0" inputmode="numeric" autocomplete="off" style="width:70px;text-align:center;direction:ltr"></label>
       <label class="hint">TX (يُوصَل بـ RXD البلوتوث) <input type="text" id="bttx" data-p value="1" inputmode="numeric" autocomplete="off" style="width:70px;text-align:center;direction:ltr"></label>
     </div>
     <div class="hint" id="btNote"></div>
+  </div>
+  <div class="card">
+    <h2>📏 حساسات المسافة والمنبّه الصوتي</h2>
+    <div class="row"><label class="hint">كم عدد الحساسات لديك؟ <select id="scount" data-p><option value="0">لا يوجد</option><option value="1">1</option><option value="2">2 (الأمام والخلف)</option><option value="4">4 (كل الجهات)</option></select></label>
+      <select id="sone" data-p><option value="1">الحساس في الخلف</option><option value="0">الحساس في الأمام</option></select></div>
+      <div class="row sns" id="sns0"><b style="min-width:52px">الأمام</b><label class="hint">Trig <input type="text" id="trig0" data-p value="2" style="width:60px;text-align:center;direction:ltr"></label><label class="hint">Echo <input type="text" id="echo0" data-p value="3" style="width:60px;text-align:center;direction:ltr"></label></div>
+      <div class="row sns" id="sns1"><b style="min-width:52px">الخلف</b><label class="hint">Trig <input type="text" id="trig1" data-p value="4" style="width:60px;text-align:center;direction:ltr"></label><label class="hint">Echo <input type="text" id="echo1" data-p value="5" style="width:60px;text-align:center;direction:ltr"></label></div>
+      <div class="row sns" id="sns2"><b style="min-width:52px">اليسار</b><label class="hint">Trig <input type="text" id="trig2" data-p value="10" style="width:60px;text-align:center;direction:ltr"></label><label class="hint">Echo <input type="text" id="echo2" data-p value="11" style="width:60px;text-align:center;direction:ltr"></label></div>
+      <div class="row sns" id="sns3"><b style="min-width:52px">اليمين</b><label class="hint">Trig <input type="text" id="trig3" data-p value="12" style="width:60px;text-align:center;direction:ltr"></label><label class="hint">Echo <input type="text" id="echo3" data-p value="14" style="width:60px;text-align:center;direction:ltr"></label></div>
+      <div class="row"><label class="hint">رِجْل المنبّه الصوتي (اتركها فارغة إن لم يوجد) <input type="text" id="buzz" data-p value="15" style="width:60px;text-align:center;direction:ltr"></label>
+        <label class="hint">مسافة التنبيه (سم) <input type="text" id="limit" data-p value="30" style="width:60px;text-align:center;direction:ltr"></label></div>
+    <div class="msg" id="snsMsg"></div>
+    <div class="hint">الأرقام من 2 إلى 13، أو A0=14 … A5=19. بعد أي تغيير هنا ارفع الكود من جديد.</div>
   </div>
   <div class="card">
     <div class="steps">
@@ -215,14 +234,14 @@
   </div>
   <div class="card">
     <h2>🔁 المرحلة الثالثة: ترتيب أسلاك المشغّل</h2>
-    <div class="hint">ارفع السيارة عن الأرض، ثم اضغط «جرّب للأمام». إذا دارت العجلات للخلف، اختر الترتيب الآخر. احتمالان فقط، ولا حاجة إلى إعادة رفع الكود.</div>
+    <div class="hint">ارفع السيارة عن الأرض، ثم اضغط «اختبر الأمام». إذا دارت العجلات للخلف، اختر الترتيب الآخر. احتمالان فقط، ولا حاجة إلى إعادة رفع الكود.</div>
     <div class="row">
-      <button class="dirb" data-order="0">➡️ مثل ما أدخلتها</button>
-      <button class="dirb" data-order="1">🔄 بالعكس</button>
+      <button class="dirb" data-order="0">➡️ كما أدخلتَها</button>
+      <button class="dirb" data-order="1">🔄 بترتيب معكوس</button>
     </div>
     <div class="msg" id="ordMsg"></div>
     <div class="row">
-      <button class="sm" data-try="F">⬆️ جرّب للأمام</button>
+      <button class="sm" data-try="F">⬆️ اختبر الأمام</button>
       <button class="sm" id="btnMotor">🔧 اختبار: أمام / خلف / يسار / يمين</button>
     </div>
     <div class="hint center" id="btMotorMsg"></div>
@@ -256,6 +275,8 @@
       <button class="sm" id="btnCal" disabled>🎯 هذا هو الوسط</button>
     </div>
 
+    <div class="row"><button class="sm" id="btnSmart"></button></div>
+    <div class="hint center" id="distTxt" dir="rtl"></div>
     <button class="big go" id="btnArm">🏁 هيّا! ابدأ القيادة</button>
 
     <div class="speeds" id="speeds">
@@ -308,7 +329,7 @@ const $=id=>document.getElementById(id);
 const clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // ثوابت اللعبة: إصدار الكود، السقف الآمن للسرعة، مستويات السرعة، الحساسية، منطقة التوقف، تسامح اللون
-const CODE_VER=5, CAP=85, SPEEDS=[35,60,85], GAIN=1.2, SMOOTH=0.4, DZ=0.3, TOL=30;
+const CODE_VER=6, CAP=85, SPEEDS=[35,60,85], GAIN=1.2, SMOOTH=0.4, DZ=0.3, TOL=30;
 
 /* ===================== التخزين ===================== */
 const LS="carctl.v3"; let saved=null;
@@ -383,6 +404,40 @@ function showLevel(n){
 document.querySelectorAll(".lv").forEach(b=>b.onclick=()=>showLevel(b.dataset.l));
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showLevel(b.dataset.go));
 
+/* ===================== الحساسات ===================== */
+function raw2(){ return $("ndrv").value==="2"?($("pins2").value.toUpperCase().match(/A[0-5]|\d+/g)||[]).map(x=>x[0]==="A"?14+ +x.slice(1):+x):[]; }
+function drv2(){ const r=raw2(); return r.length===4?r:null; }
+const SIDES=["الأمام","الخلف","اليسار","اليمين"];
+function pinNum(id){ const v=$(id).value.trim().toUpperCase(), a=v.match(/^A([0-5])$/), m=v.match(/\d+/); return a?14+ +a[1]:m?+m[0]:-1; }
+function sensors(){
+  const n=+$("scount").value, on=n===4?[0,1,2,3]:n===2?[0,1]:n===1?[+$("sone").value]:[];
+  return [0,1,2,3].map(i=>on.includes(i)?{t:pinNum("trig"+i),e:pinNum("echo"+i)}:{t:-1,e:-1});
+}
+function buzzPin(){ return pinNum("buzz"); }
+function limitCm(){ const v=parseInt($("limit").value); return Math.min(80,Math.max(10,v||30)); }
+function sensSig(){ return sensors().map(x=>x.t+"."+x.e).join("_")+"_"+buzzPin()+"_"+limitCm(); }
+function checkSensors(){
+  const c=cfg(), sn=sensors(), bad=[], used=new Map([[c.in1,"المحركات"],[c.in2,"المحركات"],[c.in3,"المحركات"],[c.in4,"المحركات"],[c.rx,"البلوتوث"],[c.tx,"البلوتوث"]]);
+  const take=(p,who)=>{ if(p<2||p>19) bad.push(who+": رقم الرجل غير صالح."); else if(used.has(p)) bad.push(who+": الرجل "+pinName(p)+" مستعملة لـ"+used.get(p)+"."); else used.set(p,who); };
+  const r2=raw2(), bad2=[];
+  if(r2.length&&r2.length!==4) bad2.push("اكتب أربعة أرقام للمشغّل الثاني، أو اترك الخانة فارغة.");
+  r2.forEach(p=>{ if(p<2||p>19||used.has(p)) bad2.push("الرجل "+pinName(p)+" غير صالحة أو مستعملة."); else used.set(p,"المشغّل الثاني"); });
+  $("drv2Box").classList.toggle("hide",$("ndrv").value!=="2");
+  $("drvMsg").className="msg bad"; $("drvMsg").innerHTML=bad2.map(x=>"❌ "+x).join("<br>");
+  sn.forEach((x,i)=>{ const on=x.t!==-1||x.e!==-1; $("sns"+i).classList.toggle("hide",!on); if(on){ take(x.t,"Trig "+SIDES[i]); take(x.e,"Echo "+SIDES[i]); } });
+  $("sone").classList.toggle("hide",$("scount").value!=="1");
+  if(buzzPin()!==-1) take(buzzPin(),"المنبّه الصوتي");
+  const m=$("snsMsg"); m.className="msg bad"; m.innerHTML=bad.map(x=>"❌ "+x).join("<br>");
+  return !bad.length;
+}
+function moveDigits(){ const m=cmdMap()||{F:"F",B:"B",L:"L",R:"R"}; return ["F","B","L","R"].map(k=>"FBLR".indexOf(m[k])+1).join(""); }
+function moveChars(){ return [...moveDigits()].map(d=>"'"+"FBLR"[d-1]+"'").join(", "); }
+function renderSmart(){ $("btnSmart").textContent=saved.smart===0?"🧠 الوضع الذكي: متوقف (اضغط للتفعيل)":"🧠 الوضع الذكي: مُفعَّل (اضغط للإيقاف)"; }
+function setSmart(v){ saved.smart=v?1:0; persist(); renderSmart(); send("Y"+saved.smart+"\n",true); }
+$("btnSmart").onclick=()=>setSmart(saved.smart===0);
+["ndrv","pins2","scount","sone","buzz","limit",...[0,1,2,3].flatMap(i=>["trig"+i,"echo"+i])].forEach(id=>["input","change"].forEach(ev=>$(id).addEventListener(ev,()=>{ checkSensors(); renderIno(); })));
+["pins","btrx","bttx"].forEach(id=>$(id).addEventListener("input",checkSensors));
+
 /* ===================== الإعدادات وكود أردوينو ===================== */
 function pinName(n){ return n>=14?"A"+(n-14):"D"+n; }
 function cfg(){
@@ -393,7 +448,7 @@ function cfg(){
   c.hw=(c.rx===0&&c.tx===1);   // الرجلان 0 و1 = UART العتادي (Serial)
   return c;
 }
-function pinSig(c){ return [c.in1,c.in2,c.in3,c.in4,c.rx,c.tx].join("-"); }
+function pinSig(c){ return [c.in1,c.in2,c.in3,c.in4,c.rx,c.tx,sensSig()].join("-")+(drv2()?"-"+drv2().join("."):""); }
 function genIno(c){
 return `/*
   سيارة اللعبة — الإصدار ${CODE_VER}
@@ -421,6 +476,79 @@ char lastDir = 'S';
 char pendKey = 0; int pendNum = 0;
 unsigned long lastCmd = 0, lastRamp = 0, lastHb = 0, lastRxMs = 0, lastOvf = 0;
 
+// ---------- الحساسات والمنبّه الصوتي (الترتيب: الأمام، الخلف، اليسار، اليمين) و -1 تعني غير موجود ----------
+const int TRIG[4] = {${sensors().map(x=>x.t).join(", ")}};
+const int ECHO[4] = {${sensors().map(x=>x.e).join(", ")}};
+const int BUZZ = ${buzzPin()};
+const int LIMIT = ${limitCm()};                    // مسافة التنبيه بالسنتيمتر
+const unsigned long MAX_ESCAPE = 1500;   // أقصى مدة ابتعاد تلقائي (مللي ثانية)
+char mv[4] = {${moveChars()}};      // الحرف الذي يحرّك السيارة فعليًا: أمام، خلف، يسار، يمين
+int dist[4] = {999, 999, 999, 999};
+byte nearCnt[4] = {0, 0, 0, 0};
+bool smartOn = true;
+long offsetMs = 0;                       // كم ابتعدت السيارة عن مكانها: موجب = للأمام
+unsigned long lastSense = 0, lastSmart = 0, clearSince = 0, lastDist = 0;
+byte senseIdx = 0;
+
+void readSensor(unsigned long now) {
+  if (now - lastSense < 40) return;
+  lastSense = now;
+  senseIdx = (senseIdx + 1) % 4;
+  byte i = senseIdx;
+  if (TRIG[i] < 0) return;
+  digitalWrite(TRIG[i], LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG[i], HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG[i], LOW);
+  unsigned long us = pulseIn(ECHO[i], HIGH, 8000);
+  dist[i] = us ? (int)(us / 58) : 999;
+  if (dist[i] < LIMIT) { if (nearCnt[i] < 2) nearCnt[i]++; } else nearCnt[i] = 0;
+}
+bool isNear(int i) { return nearCnt[i] >= 2; }     // قراءتان متتاليتان لتجنب الإنذار الكاذب
+
+// رقم الاتجاه المطلوب: 0 أمام، 1 خلف، 2 يسار، 3 يمين، -1 توقف
+int wanted() {
+  for (int i = 0; i < 4; i++) if (lastDir == mv[i]) return i;
+  if (lastDir == 'G' || lastDir == 'I') return 0;
+  if (lastDir == 'H' || lastDir == 'J') return 1;
+  return -1;
+}
+
+void smartDrive(unsigned long now) {
+  long dt = now - lastSmart; lastSmart = now;
+  bool horn = false;
+  int w = wanted();
+  if (w >= 0) {                                  // أنت تقود: امنع الاصطدام فقط
+    offsetMs = 0; clearSince = 0;
+    if (isNear(w)) { applyDir('S'); horn = true; }
+    else applyDir(lastDir);
+  } else if (smartOn && now - lastCmd < 2500) {  // السيارة واقفة والتطبيق متصل
+    bool f = isNear(0), b = isNear(1);
+    if (f || b) {
+      clearSince = 0; horn = true;
+      if (f && !b && offsetMs > -(long)MAX_ESCAPE)      { applyDir(mv[1]); offsetMs -= dt; }  // ابتعد للخلف
+      else if (b && !f && offsetMs < (long)MAX_ESCAPE)  { applyDir(mv[0]); offsetMs += dt; }  // ابتعد للأمام
+      else applyDir('S');                                            // محصورة: أطلِق التنبيه وابقَ في مكانك
+    } else if (offsetMs != 0) {                  // ارجع إلى مكانك بعد أن يبتعد الجسم
+      int src = offsetMs > 0 ? 1 : 0;            // الجهة التي جاء منها الجسم
+      if (dist[src] <= LIMIT + 25) { clearSince = 0; applyDir('S'); }
+      else {
+        if (clearSince == 0) clearSince = now;
+        if (now - clearSince < 2000) applyDir('S');
+        else if (offsetMs > 0) { applyDir(mv[1]); offsetMs -= dt; if (offsetMs < 0) offsetMs = 0; }
+        else                   { applyDir(mv[0]); offsetMs += dt; if (offsetMs > 0) offsetMs = 0; }
+      }
+    } else applyDir('S');
+  } else { applyDir('S'); offsetMs = 0; }
+  if (BUZZ >= 0) digitalWrite(BUZZ, (horn && (now / 150) % 2 == 0) ? HIGH : LOW);
+}
+
+// حروف الحركة من التطبيق: مثل K1234
+void setMoves(int n) {
+  int d[4] = { n / 1000 % 10, n / 100 % 10, n / 10 % 10, n % 10 };
+  for (int i = 0; i < 4; i++) if (d[i] < 1 || d[i] > 4) return;
+  for (int i = 0; i < 4; i++) mv[i] = "FBLR"[d[i] - 1];
+}
+
 bool isPwmPin(int p) { return p == 3 || p == 5 || p == 6 || p == 9 || p == 10 || p == 11; }
 
 int pctToPwm(int pct) {
@@ -429,7 +557,9 @@ int pctToPwm(int pct) {
   return map(pct, 1, 100, MIN_PWM, MAX_PWM);
 }
 
-// تحديث الأرجل: PWM حقيقي حيث يتوفر، ومحاكاة برمجية في سواه
+${drv2()?`const int pinIn2[4] = {${drv2().join(", ")}};   // المشغّل الثاني: يكرر أوامر الأول
+
+`:""}// تحديث الأرجل: PWM حقيقي حيث يتوفر، ومحاكاة برمجية في سواه
 void refreshPins() {
   unsigned int ph = (micros() >> 4) & 255;
   for (int i = 0; i < 4; i++) {
@@ -438,7 +568,9 @@ void refreshPins() {
       if (d != lastDuty[i]) { lastDuty[i] = d; analogWrite(pinIn[i], d); }
     } else {
       digitalWrite(pinIn[i], (d > 0 && (d >= 250 || ph < d)) ? HIGH : LOW);
-    }
+    }${drv2()?`
+    if (isPwmPin(pinIn2[i])) analogWrite(pinIn2[i], d);
+    else digitalWrite(pinIn2[i], (d > 0 && (d >= 250 || ph < d)) ? HIGH : LOW);`:""}
   }
 }
 
@@ -499,6 +631,8 @@ void finishNum() {
     case 'W': turnSpeed  = constrain(pendNum, 0, 100); break;
     case 'C': speedCap   = constrain(pendNum, 10, 100); break;
     case 'M': setOrder(pendNum); break;
+    case 'Y': smartOn = (pendNum == 1); offsetMs = 0; break;
+    case 'K': setMoves(pendNum); break;
   }
   pendKey = 0;
 }
@@ -517,7 +651,7 @@ void handleByte(char c) {
     LINK.println(F(",${pinSig(c)}"));
     return;
   }
-  if (c == 'V' || c == 'W' || c == 'C' || c == 'M') { pendKey = c; pendNum = 0; return; }
+  if (c == 'V' || c == 'W' || c == 'C' || c == 'M' || c == 'Y' || c == 'K') { pendKey = c; pendNum = 0; return; }
   if (c == '\\n' || c == '\\r' || c == ' ') return;
   lastCmd = millis();
   lastDir = c;
@@ -526,7 +660,10 @@ void handleByte(char c) {
 
 void setup() {
   for (int i = 0; i < 4; i++) { pinMode(pinIn[i], OUTPUT); digitalWrite(pinIn[i], LOW); hw[i] = isPwmPin(pinIn[i]); }
-  LINK.begin(${c.baud});
+  LINK.begin(${c.baud});${drv2()?`
+  for (int i = 0; i < 4; i++) pinMode(pinIn2[i], OUTPUT);`:""}
+  for (int i = 0; i < 4; i++) if (TRIG[i] >= 0) { pinMode(TRIG[i], OUTPUT); pinMode(ECHO[i], INPUT); }
+  if (BUZZ >= 0) pinMode(BUZZ, OUTPUT);
   stopAll();
   applyDir('S');
   LINK.println(F("READY"));   // إذا ظهرت هذه الكلمة أثناء التشغيل فالأردوينو أعاد التشغيل (هبوط جهد غالبًا)
@@ -539,6 +676,14 @@ void loop() {
   // SoftwareSerial نصف مزدوج: أثناء الإرسال يفقد بايتات واردة. إن امتلأ المخزن نبلّغ التطبيق
 ${c.hw?"":`  if (LINK.overflow() && now - lastOvf > 2000) { lastOvf = now; LINK.println(F("OVF")); }`}
   if (now - lastCmd > TIMEOUT_MS && (targetL != 0 || targetR != 0)) { lastDir = 'S'; applyDir('S'); }   // أمان: توقف عند انقطاع الأوامر
+  readSensor(now);
+  now = millis();
+  smartDrive(now);
+  if (now - lastDist >= 700 && now - lastRxMs > 30 && !LINK.available()) {   // إرسال المسافات للتطبيق
+    lastDist = now; LINK.print(F("D"));
+    for (int i = 0; i < 4; i++) { LINK.print(','); LINK.print(TRIG[i] < 0 ? -1 : dist[i]); }
+    LINK.println();
+  }
   if (now - lastRamp >= 10) {
     lastRamp = now;
     curL = stepTo(curL, targetL);
@@ -576,6 +721,11 @@ function renderIno(){
   const rows=[["البلوتوث VCC","5V"],["البلوتوث GND","GND"],["البلوتوث TXD","D"+c.rx],["البلوتوث RXD","D"+c.tx+" عبر مقسّم جهد (مقاومة 1kΩ ومقاومة 2kΩ)"],
     ["المشغّل IN1","D"+c.in1],["المشغّل IN2","D"+c.in2],["المشغّل IN3","D"+c.in3],["المشغّل IN4","D"+c.in4],
     ["المشغّل GND","GND الأردوينو + سالب البطارية"],["المشغّل 12V","موجب البطارية"]];
+  sensors().forEach((x,i)=>{ if(x.t>=0) rows.push(["حساس "+SIDES[i]+" (HC-SR04)","Trig → "+pinName(x.t)+" · Echo → "+pinName(x.e)+" · VCC → 5V · GND → GND"]); });
+  if(buzzPin()>=0) rows.push(["المنبّه الصوتي (Active Buzzer)","+ → "+pinName(buzzPin())+" · − → GND"]);
+  if($("ndrv").value==="2"){ const q=drv2()||[c.in1,c.in2,c.in3,c.in4];
+    q.forEach((p,i)=>rows.push(["المشغّل الثاني IN"+(i+1),pinName(p)]));
+    rows.push(["المشغّل الثاني 12V و GND","البطارية نفسها وأرضي مشترك (ولا تأخذ منه 5V للأردوينو)"]); }
   $("wiring").innerHTML="<table><tr><th>الطرف</th><th>يُوصَل بـ</th></tr>"+rows.map(r=>`<tr><td>${r[0]}</td><td dir="ltr" style="text-align:start">${r[1]}</td></tr>`).join("")+"</table>";
 }
 ["pins","btrx","bttx"].forEach(id=>$(id).addEventListener("input",()=>{ checkPins(); renderIno(); }));
@@ -791,6 +941,8 @@ function bootConnect(){
 
 function onLine(ln){
   everHeard=true;
+  if(ln.startsWith("D,")){ const d=ln.split(",").slice(1).map(Number);
+    $("distTxt").textContent=d.map((v,i)=>v<0?"":SIDES[i]+": "+(v>=999?"خالٍ":v+" سم")).filter(Boolean).join(" · "); return; }
   if(ln==="HB"||ln.startsWith("HB")) return;
   if(ln==="PONG"){ if(pingWait) pingWait(); return; }
   if(ln.startsWith("STAT,")){ if(statWait) statWait(ln.split(",")); return; }
@@ -874,7 +1026,7 @@ function kcmd(){
 const KEYS=["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD"];
 const inField=e=>/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
 addEventListener("keydown",e=>{
-  if(e.code==="Escape"||(e.code==="Space"&&!inField(e))){ e.preventDefault(); if(S.armed) setArmed(false); keys.clear(); kcmd(); return; }
+  if(e.code==="Escape"||(e.code==="Space"&&!inField(e))){ e.preventDefault(); if(S.armed) setArmed(false); if(saved.smart!==0){ setSmart(false); notify("توقف فوري: أُطفئ الوضع الذكي","warn"); } keys.clear(); kcmd(); return; }
   if(KEYS.includes(e.code)&&!inField(e)){ e.preventDefault(); keys.add(e.code); kcmd(); }
 });
 addEventListener("keyup",e=>{ if(KEYS.includes(e.code)){ keys.delete(e.code); kcmd(); } });
@@ -1156,7 +1308,7 @@ function simLoop(t){
 requestAnimationFrame(simLoop);
 
 /* ===================== تعليم الاتجاهات (في التطبيق فقط، دون تغيير كود الأردوينو) ===================== */
-const MOVES={F:"⬆️ مشت للأمام",B:"⬇️ مشت للخلف",L:"⬅️ دارت يسارًا",R:"➡️ دارت يمينًا",N:"❌ لم تتحرك"};
+const MOVES={F:"⬆️ سارت إلى الأمام",B:"⬇️ سارت إلى الخلف",L:"⬅️ دارت يسارًا",R:"➡️ دارت يمينًا",N:"❌ لم تتحرك"};
 saved.seen=saved.seen||{};   // الحرف المرسل ← ما فعلته السيارة
 function cmdMap(){           // الحركة المطلوبة ← الحرف الذي يُرسل
   const m={}; ["F","B","L","R"].forEach(c=>{ const v=saved.seen[c]; if(v&&v!=="N") m[v]=c; });
@@ -1168,14 +1320,14 @@ function wire(c){
   return m[c]||m[c==="G"||c==="I"?"F":"B"];   // المائل يصير أمامًا أو خلفًا
 }
 function renderLearn(){
-  $("learn").innerHTML=["F","B","L","R"].map((c,i)=>`<div class="row"><button class="sm" data-send="${c}">▶ تجربة ${i+1}</button><select data-seen="${c}"><option value="">ماذا فعلت؟</option>${Object.entries(MOVES).map(([k,v])=>`<option value="${k}"${saved.seen[c]===k?" selected":""}>${v}</option>`).join("")}</select></div>`).join("");
+  $("learn").innerHTML=["F","B","L","R"].map((c,i)=>`<div class="row"><button class="sm" data-send="${c}">▶ تجربة ${i+1}</button><select data-seen="${c}"><option value="">ماذا فعلت السيارة؟</option>${Object.entries(MOVES).map(([k,v])=>`<option value="${k}"${saved.seen[c]===k?" selected":""}>${v}</option>`).join("")}</select></div>`).join("");
   const all=Object.values(saved.seen).filter(Boolean), msg=$("learnMsg");
   if(cmdMap()){ msg.className="msg ok"; msg.textContent="✅ تعلّم التطبيق الاتجاهات. جرّب القيادة."; }
   else if(all.includes("N")){ msg.className="msg bad"; msg.textContent="يوجد أمر لا يحرّك السيارة أبدًا. أرسل لي أرقام التجارب التي لم تتحرك فيها وما فعلته البقية."; }
   else if(all.length===4){ msg.className="msg warn"; msg.textContent="تجربتان أعطتا الإجابة نفسها. أعد التجربة وانتبه للفرق."; }
   else{ msg.className="msg"; msg.textContent=""; }
 }
-$("learn").addEventListener("change",e=>{ const c=e.target.dataset.seen; if(!c) return; saved.seen[c]=e.target.value; persist(); renderLearn(); if(cmdMap()&&link) mark("cal","تعلّمنا الاتجاهات! 🎓"); });
+$("learn").addEventListener("change",e=>{ const c=e.target.dataset.seen; if(!c) return; saved.seen[c]=e.target.value; persist(); renderLearn(); renderIno(); sendConfig(); if(cmdMap()&&link) mark("cal","تعلّمنا الاتجاهات! 🎓"); });
 $("learn").addEventListener("click",async e=>{
   const b=e.target.closest("[data-send]"); if(!b||S.testing) return;
   if(!link){ notify("أيقظ السيارة أولًا (المرحلة الثانية)","warn"); return; }
@@ -1184,13 +1336,13 @@ $("learn").addEventListener("click",async e=>{
   try{ send("V85\nW85\n",true); for(let i=0;i<10;i++){ send(b.dataset.send,true); await sleep(100); } }   // الحرف كما هو، دون ترجمة
   finally{ send("S",true); S.testing=false; sentV=-1; sentW=-1; sentCmd=""; }
 });
-$("learnReset").onclick=()=>{ saved.seen={}; persist(); renderLearn(); };
+$("learnReset").onclick=()=>{ saved.seen={}; persist(); renderLearn(); renderIno(); sendConfig(); };
 
 /* ===================== ترتيب الأسلاك (احتمالان) ===================== */
 function orderRev(){ return saved.order===1; }
 function renderOrder(){
   document.querySelectorAll("[data-order]").forEach(b=>b.style.opacity=(+b.dataset.order===(saved.order||0))?"1":".4");
-  $("ordMsg").className="msg ok"; $("ordMsg").textContent="✅ الترتيب الحالي: "+(orderRev()?"بالعكس":"مثل ما أدخلتها");
+  $("ordMsg").className="msg ok"; $("ordMsg").textContent="✅ الترتيب الحالي: "+(orderRev()?"معكوس":"كما أدخلتَها");
 }
 document.querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>{
   saved.order=+b.dataset.order; saved.seen={}; persist(); renderLearn(); renderOrder(); renderIno(); sendConfig(); if(link) mark("cal","تم ضبط الترتيب! 🔁");
@@ -1226,12 +1378,13 @@ $("btnMotor").onclick=motorTest;
 function sendConfig(){
   if(!link) return;
   send("C"+CAP+"\nM"+(saved.order||0)+"\n",true);
+  send("K"+moveDigits()+"\nY"+(saved.smart===0?0:1)+"\n",true);
   sentV=sentW=-1;
 }
 
 /* ===================== التهيئة الأولية ===================== */
 document.querySelectorAll("#speeds button").forEach(b=>b.classList.toggle("on",+b.dataset.s===S.spd));
-setMode("head"); checkPins(); renderOrder(); renderLearn(); renderIno(); hud(); connUi("off");
+setMode("head"); checkPins(); renderOrder(); renderLearn(); checkSensors(); renderSmart(); renderIno(); hud(); connUi("off");
 if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) setStatus("⚠️ تحتاج الكاميرا إلى https أو localhost","warn");
 bootConnect();
 </script>
