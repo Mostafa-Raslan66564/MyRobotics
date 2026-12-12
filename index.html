@@ -10,7 +10,6 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:16px}
   .hide{display:none!important}
-  /* ---------- شريط المعلومات العلوي ---------- */
   .hud{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:10px 16px 12px;box-shadow:0 6px 20px rgba(60,40,160,.3)}
   .hud-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .hud h1{margin:0;font-size:20px}
@@ -22,7 +21,6 @@
   .xp{display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:800;font-size:13px}
   .xpbar{flex:1;height:14px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
   .xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe36b,#ffb020);border-radius:99px;transition:width .5s}
-  /* ---------- مسار المراحل ---------- */
   .path{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:900px;margin:14px auto 0;padding:0 14px}
   .lv{border:3px solid transparent;background:#fff;border-radius:18px;padding:10px 4px;cursor:pointer;font:inherit;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;transition:.15s;color:var(--ink)}
   .lv b{font-size:28px;line-height:1.1}
@@ -59,14 +57,12 @@
   table{border-collapse:collapse;width:100%;font-size:14px}
   td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:start}
   .pinsin{font-size:32px;text-align:center;letter-spacing:10px;font-weight:900;width:100%;direction:ltr;margin-top:8px}
-  /* ---------- الاتصال ---------- */
   .mascot{font-size:78px;text-align:center;line-height:1.1;margin:6px 0}
   .mascot.sleep{filter:grayscale(.8);opacity:.7}
   .mascot.awake{animation:bounce 1.2s infinite}
   @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
   .big-st{font-size:19px;font-weight:900;text-align:center}
   .stars3{font-size:34px;text-align:center;margin:8px 0;letter-spacing:6px}
-  /* ---------- لعبة العجلات ---------- */
   .dots{display:flex;justify-content:center;gap:10px;margin:6px 0 12px}
   .dot{width:40px;height:40px;border-radius:50%;background:#e8eaff;color:var(--mut);font-weight:900;display:flex;align-items:center;justify-content:center}
   .dot.cur{background:var(--p);color:#fff;box-shadow:0 0 0 5px rgba(91,75,255,.2)}
@@ -78,7 +74,6 @@
   .carpic .wheel rect{fill:#2b303b;cursor:pointer;transition:.15s}
   .carpic .wheel:hover rect{fill:var(--p);transform-box:fill-box;transform-origin:center;transform:scale(1.12)}
   .carpic .cl{font-size:13px;font-weight:800;fill:#6c7396}
-  /* ---------- القيادة ---------- */
   .modes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
   @media(max-width:560px){.modes{grid-template-columns:repeat(3,1fr)}}
   .modes button{border:3px solid transparent;background:#f2f3ff;border-radius:16px;padding:10px 2px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink)}
@@ -106,8 +101,7 @@
   .pad button:active,.pad button.hot{background:var(--p);color:#fff}
   #sim{width:100%;border-radius:16px;background:#f6f7ff;border:3px solid var(--line);display:block}
   .score{font-size:20px;font-weight:900;text-align:center;margin-top:6px}
-  #log{direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#4a566e;height:120px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;white-space:pre-wrap}
-  /* ---------- المؤثرات ---------- */
+  #log{direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#4a566e;height:200px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;white-space:pre-wrap}
   .alertbar{position:sticky;top:96px;z-index:25;margin-bottom:12px;padding:12px 16px;border-radius:16px;font-weight:900;background:var(--warn-s);color:#8a5a00;border:2px solid var(--warn)}
   #toasts{position:fixed;bottom:16px;inset-inline:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:60;pointer-events:none}
   .toast{max-width:92vw;background:#1d2140;color:#fff;padding:12px 20px;border-radius:16px;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
@@ -138,7 +132,6 @@
 
 <main>
 
-<!-- ============ المرحلة الأولى: الدماغ ============ -->
 <section id="L1" class="lvl">
   <div class="card">
     <h2>🧠 المرحلة الأولى: جهّز دماغ السيارة</h2>
@@ -166,7 +159,6 @@
   <button class="big" data-go="2">المرحلة التالية ➡</button>
 </section>
 
-<!-- ============ المرحلة الثانية: الاتصال ============ -->
 <section id="L2" class="lvl hide">
   <div class="card">
     <h2>🔌 المرحلة الثانية: أيقِظ السيارة</h2>
@@ -185,9 +177,11 @@
     <details><summary>😕 هل ينقطع الاتصال كثيرًا؟</summary>
       <div class="hint" style="margin-top:6px">
         • ركّب مكثفًا سعته 100µF بين طرفَي VCC وGND في وحدة البلوتوث؛ فهو يمنع الانقطاع عند عمل المحركات.<br>
+        • ضع مكثفًا خزفيًا 0.1µF على طرفَي كل محرك لتقليل التشويش.<br>
         • تأكد من أن البطارية مشحونة، ومن أن أرضي (GND) الأردوينو والمشغّل متصلان معًا.<br>
         • قرّب الحاسوب من السيارة.<br>
-        • إذا ظهر لك منفذان من نوع COM فجرّب الآخر.
+        • إذا ظهر لك منفذان من نوع COM فجرّب الآخر.<br>
+        • افتح «🪲 السجل» في المرحلة الرابعة: إن ظهرت فيه عبارة «أعاد التشغيل» فالمشكلة في الطاقة وليست في الإشارة.
       </div>
     </details>
     <details><summary>⚙️ طريقة الاتصال (للمتقدمين)</summary>
@@ -204,7 +198,6 @@
   <button class="big" data-go="3">المرحلة التالية ➡</button>
 </section>
 
-<!-- ============ المرحلة الثالثة: العجلات ============ -->
 <section id="L3" class="lvl hide">
   <div class="card">
     <h2>🛞 المرحلة الثالثة: لعبة اكتشاف العجلات</h2>
@@ -220,7 +213,6 @@
   <button class="big" data-go="4">المرحلة التالية ➡</button>
 </section>
 
-<!-- ============ المرحلة الرابعة: القيادة ============ -->
 <section id="L4" class="lvl hide">
   <div id="alertBar" class="alertbar hide"></div>
   <div class="card">
@@ -295,14 +287,13 @@ const $=id=>document.getElementById(id);
 const clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // ثوابت اللعبة: إصدار الكود، السقف الآمن للسرعة، مستويات السرعة، الحساسية، منطقة التوقف، تسامح اللون
-const CODE_VER=3, CAP=85, SPEEDS=[35,60,85], GAIN=1.2, SMOOTH=0.4, DZ=0.3, TOL=30;
+const CODE_VER=4, CAP=85, SPEEDS=[35,60,85], GAIN=1.2, SMOOTH=0.4, DZ=0.3, TOL=30;
 
 /* ===================== التخزين ===================== */
 const LS="carctl.v3"; let saved=null;
 try{ saved=JSON.parse(localStorage.getItem(LS)||"null"); }catch{}
 if(!saved||typeof saved!=="object"){
   saved={};
-  // ترحيل الإعدادات من الإصدار السابق إن وُجدت
   try{ const o=JSON.parse(localStorage.getItem("carctl.v2")||"{}");
     if(o["g-pins4"]) saved.pins=o["g-pins4"]; if(o.cal) saved.cal=o.cal; if(o.lastPortInfo) saved.lastPortInfo=o.lastPortInfo;
     if(o.wantConn) saved.wantConn=o.wantConn; if(o.ttype) saved.ttype=o.ttype; }catch{}
@@ -317,7 +308,12 @@ document.querySelectorAll("[data-p]").forEach(el=>{
 
 /* ===================== أدوات مساعدة ===================== */
 const logEl=$("log");
-function log(m){ logEl.textContent+=m+"\n"; if(logEl.textContent.length>8000) logEl.textContent=logEl.textContent.slice(-5000); logEl.scrollTop=logEl.scrollHeight; }
+// السجل مع توقيت لكل سطر، لربط الانقطاع بلحظة تحريك المحركات
+function log(m){
+  logEl.textContent+=new Date().toLocaleTimeString("en-GB")+" "+m+"\n";
+  if(logEl.textContent.length>8000) logEl.textContent=logEl.textContent.slice(-5000);
+  logEl.scrollTop=logEl.scrollHeight;
+}
 function notify(msg,kind){
   const box=$("toasts"), t=document.createElement("div"); t.className="toast "+(kind||""); t.textContent=msg; box.appendChild(t);
   log(msg); setTimeout(()=>t.remove(),4800); while(box.children.length>3) box.firstChild.remove();
@@ -380,12 +376,12 @@ bool hw[4];                          // هل في الرجل تعديل عرض �
 int driveSpeed = 60, turnSpeed = 50, speedCap = ${CAP};
 const int MIN_PWM = 70, MAX_PWM = 255, RAMP = 12;
 const float ARC = 0.35;
-const unsigned long TIMEOUT_MS = 800;
+const unsigned long TIMEOUT_MS = 1000;   // مهلة توقف الأمان (التطبيق يرسل كل 250 مللي ثانية)
 
 int targetL = 0, targetR = 0, curL = 0, curR = 0;
 char lastDir = 'S';
 char pendKey = 0; int pendNum = 0;
-unsigned long lastCmd = 0, lastRamp = 0, testUntil = 0, lastHb = 0;
+unsigned long lastCmd = 0, lastRamp = 0, testUntil = 0, lastHb = 0, lastRxMs = 0, lastOvf = 0;
 int testIdx = -1;
 
 bool isPwmPin(int p) { return p == 3 || p == 5 || p == 6 || p == 9 || p == 10 || p == 11; }
@@ -514,12 +510,15 @@ void setup() {
   LINK.begin(${c.baud});
   stopAll();
   applyDir('S');
-  LINK.println(F("READY"));
+  LINK.println(F("READY"));   // إذا ظهرت هذه الكلمة أثناء التشغيل فالأردوينو أعاد التشغيل (هبوط جهد غالبًا)
 }
 
 void loop() {
-  while (LINK.available()) handleByte((char)LINK.read());
+  // 1) الاستقبال أولًا، وتسجيل لحظة آخر بايت وارد
+  while (LINK.available()) { handleByte((char)LINK.read()); lastRxMs = millis(); }
   unsigned long now = millis();
+  // SoftwareSerial نصف مزدوج: أثناء الإرسال يفقد بايتات واردة. إن امتلأ المخزن نبلّغ التطبيق
+  if (LINK.overflow() && now - lastOvf > 2000) { lastOvf = now; LINK.println(F("OVF")); }
   if (testIdx >= 0) {                                    // أثناء الاختبار لا تتم قيادة
     if (now >= testUntil) { for (int i = 0; i < 4; i++) duty[i] = 0; testIdx = -1; LINK.println(F("TEST,END")); }
     refreshPins();
@@ -534,7 +533,9 @@ void loop() {
     driveSide(false, curL);
   }
   refreshPins();
-  if (now - lastHb >= 1000) { lastHb = now; LINK.println(F("HB")); }   // نبضة حياة كل ثانية
+  // نبضة حياة قصيرة (3 بايتات) كل 1.5 ثانية، ولا تُرسَل إلا إذا لم يكن هناك وارد حديث
+  // حتى لا يضيع أي بايت من أوامر التطبيق أثناء الإرسال
+  if (now - lastHb >= 1500 && now - lastRxMs > 30 && !LINK.available()) { lastHb = now; LINK.print(F("HB\\n")); }
 }
 `;
 }
@@ -587,18 +588,19 @@ function setStatus(t,k){ const s=$("status"); s.textContent=t; s.className="badg
 /* ===================== قناة الاتصال (تسلسلي / BLE) مع إعادة الاتصال التلقائية ===================== */
 let link=null, wantConn=false, reconnTimer=null, reconnN=0, reconnBusy=false, lastRx=0, lastPing=0, bleDev=null, closeP=Promise.resolve();
 let sentV=-1,sentW=-1,sentCmd="",tV=0,tW=0,tC=0,tSync=0, rxBytes=0, pingWait=null, statWait=null;
-let wPending=0, wFail=0, drops=[];
+let wPending=0, wFail=0, drops=[], connectedAt=0, rebootN=0, silentLogged=false;
 function chip(id,cls,txt){ const e=$(id); e.className="chip "+(cls||""); e.querySelector("b").textContent=txt; }
 function send(s,force){
   if(!link) return;
-  if(!force&&wPending>6) return;                       // لا نكدّس الكتابات إذا كان البلوتوث بطيئًا
+  // لا نكدّس الكتابات إذا كان البلوتوث بطيئًا (حتى أوامر التوقف لها سقف، فلا تنفجر الطابور عند عودة الرابط)
+  if(wPending>(force?40:6)) return;
   wPending++;
   try{
     Promise.resolve(link.write(s)).then(()=>{ wPending=Math.max(0,wPending-1); wFail=0; })
-      .catch(e=>{ wPending=Math.max(0,wPending-1); if(++wFail>=3){ log("خطأ في الإرسال: "+e.message); linkLost(); } });
-  }catch(e){ wPending=Math.max(0,wPending-1); if(++wFail>=3){ log("خطأ في الإرسال: "+e.message); linkLost(); } }
+      .catch(e=>{ wPending=Math.max(0,wPending-1); if(++wFail>=3){ linkLost("فشل الكتابة: "+e.name+" — "+e.message); } });
+  }catch(e){ wPending=Math.max(0,wPending-1); if(++wFail>=3){ linkLost("فشل الكتابة: "+e.name+" — "+e.message); } }
 }
-function linkLost(){ if(link) onDisconnected(true); }
+function linkLost(why){ if(link) onDisconnected(true,why); }
 
 async function readLoop(port,L){
   const dec=new TextDecoder(); let buf="";
@@ -610,13 +612,18 @@ async function readLoop(port,L){
         const {value,done}=await rd.read(); if(done) break;
         lastRx=performance.now(); rxBytes+=value.length; buf+=dec.decode(value,{stream:true}); let i;
         while((i=buf.indexOf("\n"))>=0){ const ln=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(ln) onLine(ln); }
+        if(buf.length>200) buf="";   // حماية: لا نتراكم على بيانات تالفة بلا سطر جديد
       }
-    }catch(e){ /* خطأ بسيط عابر (مثل BreakError أو FramingError): نتابع بقارئ جديد */ }
+    }catch(e){
+      // أخطاء عابرة (BufferOverrun/Framing/Break): نسجّلها دون إسقاط الاتصال ونتابع بقارئ جديد
+      if(!L.closed){ const k=e.name+"|"+e.message, n=performance.now();
+        if(L.errK!==k||n-(L.errT||0)>3000){ L.errK=k; L.errT=n; log("قراءة: "+e.name+" — "+e.message); } }
+    }
     finally{ try{rd&&rd.releaseLock()}catch{} L.reader=null; }
     if(L.closed) break;
     await sleep(30);
   }
-  if(!L.closed&&link===L) linkLost();
+  if(!L.closed&&link===L) linkLost("توقفت القراءة: المنفذ لم يعد مقروءًا");
 }
 async function openPort(port){
   await port.open({baudRate:parseInt($("baud").value)||9600});
@@ -626,7 +633,7 @@ async function openPort(port){
   L.close=async()=>{ L.closed=true; try{ if(L.reader) await L.reader.cancel(); }catch{} await sleep(80);
     try{writer.releaseLock()}catch{} try{await port.close()}catch{} };
   readLoop(port,L);
-  port.addEventListener("disconnect",()=>{ if(link===L) linkLost(); });
+  port.addEventListener("disconnect",()=>{ if(link===L) linkLost("المتصفح أبلغ بحدث disconnect (سقط المنفذ)"); });
   return L;
 }
 async function connectSerial(rf){
@@ -645,7 +652,7 @@ async function autoOpenSerial(){
   ports.sort((a,b)=>(key(b)===saved.lastPortInfo)-(key(a)===saved.lastPortInfo));
   for(const p of ports){
     let L=null;
-    try{ L=await openPort(p); link=L; const ms=await pingOnce(2500); if(ms!==null) return L; }catch(e){}
+    try{ L=await openPort(p); link=L; const ms=await pingOnce(2500); if(ms!==null) return L; }catch(e){ log("فتح المنفذ: "+e.message); }
     link=null; if(L){ try{ await L.close(); }catch{} }
   }
   throw new Error("NOREPLY");
@@ -657,9 +664,10 @@ async function bleOpen(dev){
   const dec=new TextDecoder(); let buf="";
   try{ await ch.startNotifications();
     ch.addEventListener("characteristicvaluechanged",e=>{ lastRx=performance.now(); rxBytes+=e.target.value.byteLength; buf+=dec.decode(e.target.value); let i;
-      while((i=buf.indexOf("\n"))>=0){ const ln=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(ln) onLine(ln); } });
-  }catch{}
-  if(!dev._wired){ dev._wired=true; dev.addEventListener("gattserverdisconnected",()=>{ if(link&&link.dev===dev&&!link.closed) linkLost(); }); }
+      while((i=buf.indexOf("\n"))>=0){ const ln=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(ln) onLine(ln); }
+      if(buf.length>200) buf=""; });
+  }catch(e){ log("BLE إشعارات: "+e.message); }
+  if(!dev._wired){ dev._wired=true; dev.addEventListener("gattserverdisconnected",()=>{ if(link&&link.dev===dev&&!link.closed) linkLost("BLE: gattserverdisconnected"); }); }
   const enc=new TextEncoder(); let chain=Promise.resolve(), pending=0;
   L.write=s=>{ if(pending>10) return chain; const b=enc.encode(s);
     for(let i=0;i<b.length;i+=20){ const part=b.slice(i,i+20); pending++;
@@ -692,17 +700,18 @@ function connUi(state,info){
 }
 function onConnected(){
   reconnN=0; wFail=0; wPending=0; wantConn=true; saved.wantConn=true; persist();
-  lastRx=performance.now(); sentV=sentW=-1; sentCmd=""; tSync=0;
+  lastRx=performance.now(); connectedAt=lastRx; silentLogged=false; sentV=sentW=-1; sentCmd=""; tSync=0;
   connUi("on","✅ الاتصال قائم. وإذا انقطع فسيعود تلقائيًا."); log("تم الاتصال");
   if(link.port){ try{ saved.lastPortInfo=JSON.stringify(link.port.getInfo()); persist(); }catch{} }
   mark("conn","تم الاتصال بالسيارة! 🎉");
   setTimeout(sendConfig,350); setTimeout(verifyCode,1300);
 }
-function onDisconnected(lost){
+function onDisconnected(lost,why){
   const l=link; link=null;
   if(l){ l.closed=true; closeP=(async()=>{ try{ await l.close(); }catch{} })(); }
   if(S.armed) setArmed(false);
-  log(lost?"انقطع الاتصال":"تم قطع الاتصال");
+  const up=connectedAt?Math.round((performance.now()-connectedAt)/1000):0;
+  log((lost?"انقطع الاتصال":"تم قطع الاتصال")+(why?" — السبب: "+why:"")+(up?" (بعد "+up+" ث من الاتصال، "+rxBytes+" بايت مستلمة)":""));
   if(lost){ const n=Date.now(); drops=drops.filter(t=>n-t<120000); drops.push(n);
     if(drops.length>=3){ notify("الاتصال ينقطع كثيرًا — جرّب نصيحة المكثف في المرحلة الثانية (😕 هل ينقطع الاتصال كثيرًا؟)","warn"); drops=[]; } }
   if(wantConn) scheduleReconnect(lost); else connUi("off",lost?"⚠️ انقطع الاتصال.":"السيارة نائمة. اضغط الزر لإيقاظها.");
@@ -719,7 +728,7 @@ function scheduleReconnect(lost,delay){
     catch(e){ link=null;
       if(e.message==="NOPORT"){ wantConn=false; saved.wantConn=false; persist();
         connUi("off","اضغط الزر مرة واحدة واختر الجهاز، وبعدها يتصل تلقائيًا في كل مرة.<br><small>(على الحاسوب افتح الصفحة من localhost أو https ليتذكر المتصفح الجهاز)</small>"); }
-      else scheduleReconnect(false);
+      else{ if(e.message!=="NOREPLY") log("إعادة الاتصال: "+e.message); else log("إعادة الاتصال: المنفذ فُتح لكن السيارة لم تردّ"); scheduleReconnect(false); }
     }
     finally{ reconnBusy=false; }
   },d);
@@ -727,7 +736,7 @@ function scheduleReconnect(lost,delay){
 $("btnConn").onclick=async()=>{
   if(link||wantConn){
     wantConn=false; saved.wantConn=false; persist(); clearTimeout(reconnTimer); reconnTimer=null;
-    if(link){ try{ await link.write("S"); }catch{} onDisconnected(false); } else connUi("off","السيارة نائمة.");
+    if(link){ try{ await link.write("S"); }catch{} onDisconnected(false,"أنمتَ السيارة بالزر"); } else connUi("off","السيارة نائمة.");
     return;
   }
   const t=$("ttype").value;
@@ -739,11 +748,13 @@ $("btnConn").onclick=async()=>{
     else{ log("فشل الاتصال: "+e.message); connUi("try","❌ "+e.message+(/open/i.test(e.message)?" — ربما المنفذ مشغول؟ أغلق أي برنامج آخر يستخدمه (مثل مراقب التسلسل Serial Monitor).":"")); scheduleReconnect(false,2000); }
   }
 };
-// مراقبة الاتصال: إن صمتت السيارة طويلًا نعيد الاتصال
+// مراقبة الاتصال: نبضات الحياة تصل كل 1.5 ث؛ إن صمتت السيارة طويلًا نفحصها ثم نعيد الاتصال
 setInterval(()=>{
-  if(!link) return; const now=performance.now();
-  if(now-lastRx>2500&&now-lastPing>2000){ lastPing=now; send("P"); }
-  if(now-lastRx>12000){ log("صمتت السيارة — إعادة الاتصال"); onDisconnected(true); }
+  if(!link) return; const now=performance.now(), gap=now-lastRx;
+  if(gap>2500&&now-lastPing>2000){ lastPing=now; send("P"); }
+  if(gap>5000&&!silentLogged){ silentLogged=true; log("تنبيه: لا بيانات واردة منذ 5 ثوانٍ"); }
+  if(gap<=5000) silentLogged=false;
+  if(gap>12000) onDisconnected(true,"صمت السيارة أكثر من 12 ثانية بلا أي بيانات");
 },1000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&wantConn&&!link&&!reconnTimer) scheduleReconnect(false,300); });
 if("serial" in navigator) navigator.serial.addEventListener("connect",()=>{ if(wantConn&&!link){ clearTimeout(reconnTimer); reconnTimer=null; scheduleReconnect(false,500); } });
@@ -754,10 +765,17 @@ function bootConnect(){
 }
 
 function onLine(ln){
-  if(ln==="HB") return;
+  if(ln==="HB"||ln.startsWith("HB")) return;
   if(ln==="PONG"){ if(pingWait) pingWait(); return; }
   if(ln.startsWith("STAT,")){ if(statWait) statWait(ln.split(",")); return; }
-  if(ln==="READY"){ log("◀ عملت السيارة — يجري إرسال الإعدادات إليها"); sendConfig(); return; }
+  if(ln==="READY"){
+    // READY لا يُرسل إلا عند إقلاع الأردوينو. ظهوره بعد الاتصال بثوانٍ = إعادة تشغيل = هبوط جهد/تشويش
+    const sec=Math.round((performance.now()-connectedAt)/1000);
+    if(connectedAt&&sec>2){ rebootN++;
+      notify("⚠️ الأردوينو أعاد التشغيل بعد "+sec+" ث من الاتصال (المرة "+rebootN+") — السبب غالبًا هبوط جهد أو تشويش من المحركات، وليس مشكلة برمجية","warn"); }
+    else log("◀ عملت السيارة");
+    sendConfig(); return; }
+  if(ln==="OVF"){ log("⚠️ مخزن استقبال الأردوينو امتلأ وضاعت بايتات (SoftwareSerial)"); return; }
   if(ln.startsWith("MAP,")){ if(ln.includes("ERR")) notify("لم تقبل السيارة ترتيب العجلات — أعد لعبة العجلات","bad"); return; }
   if(ln.startsWith("TEST,")) return;
   log("◀ "+ln);
@@ -891,7 +909,10 @@ function tick(){
   if(now-tSync>3000){ sentV=-1; sentW=-1; tSync=now; }
   if(S.vPct!==sentV&&now-tV>90){ out+="V"+S.vPct+"\n"; sentV=S.vPct; tV=now; }
   if(S.wPct!==sentW&&now-tW>90){ out+="W"+S.wPct+"\n"; sentW=S.wPct; tW=now; }
-  if(cmd!==sentCmd||now-tC>250){ if(cmd!==sentCmd) log("→ "+cmd+" ("+S.eff+"%)"); out+=cmd; sentCmd=cmd; tC=now; }
+  // أثناء الحركة نكرر الأمر كل 250 مللي ثانية (مع مهلة الأمان 1000 في الأردوينو)،
+  // وفي الخمول كل ثانية فقط، فيقل الوارد على SoftwareSerial وتجد نبضات الحياة فجوات للإرسال
+  const gap=cmd==="S"?1000:250;
+  if(cmd!==sentCmd||now-tC>gap){ if(cmd!==sentCmd) log("→ "+cmd+" ("+S.eff+"%)"); out+=cmd; sentCmd=cmd; tC=now; }
   if(out) send(out, cmd==="S");
 
   // تحديث الواجهة
@@ -920,9 +941,8 @@ function setMode(m){
 document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 
 /* ===================== الأوامر الصوتية ===================== */
-// مفردات التعرف الصوتي: الفصحى واللهجة المحكية معًا، لأن المتحدث قد ينطق بأيٍّ منهما
 let rec=null, voiceOn=false, lastVoice="";
-const norm_ar=s=>s.toLowerCase().replace(/[ً-ٰٟ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ئ/g,"ي");
+const norm_ar=s=>s.toLowerCase().replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ئ/g,"ي");
 const W_F=["قدام","امام","للامام","تقدم","ادام","forward","ahead"], W_B=["ورا","وراء","خلف","للخلف","رجوع","ارجع","back","reverse"],
   W_L=["شمال","يسار","لليسار","left"], W_R=["يمين","لليمين","right"], W_S=["وقف","قف","توقف","ستوب","وقوف","stop"],
   W_UP=["اسرع","سريع","faster"], W_DN=["ابطي","ابطا","بطي","ابطئ","slower","slow"];
@@ -1134,7 +1154,7 @@ function renderCal(){
     else if(!wz.side) h+=`<div class="wzq">٢) أي عجلة دارت؟ اضغط عليها 👇</div>${carSvg()}<div class="row"><button class="sm" data-nomove>🤷 لم تدر أي عجلة</button><button class="sm" data-retest>🔁 شغّله مرة أخرى</button></div>`;
     else h+=`<div class="wzq">٣) العجلة ${wz.side==="R"?"اليمنى":"اليسرى"} — في أي اتجاه دارت؟</div><div class="row"><button class="dirb" data-dir="+">⬆️ إلى الأمام</button><button class="dirb" data-dir="-">⬇️ إلى الخلف</button></div><div class="row"><button class="sm" data-retest>🔁 شغّله مرة أخرى</button></div>`;
   }
-  const g=$("calGrid"); if(g._h===h) return; g._h=h; g.innerHTML=h;   // لا نعيد الرسم إذا لم يتغير شيء
+  const g=$("calGrid"); if(g._h===h) return; g._h=h; g.innerHTML=h;
 }
 $("calGrid").addEventListener("click",e=>{
   const cal=(saved.cal=saved.cal||{}), cur=[1,2,3,4].find(i=>!cal["in"+i]);
