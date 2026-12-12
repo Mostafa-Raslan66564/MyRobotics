@@ -282,7 +282,10 @@
     <div class="score" id="score">⭐ 0</div>
   </div>
 
-  <details><summary>🪲 السجل (لتشخيص المشكلات)</summary><div id="log"></div></details>
+  <details><summary>🪲 السجل (لتشخيص المشكلات)</summary>
+    <div class="row"><button class="sm" id="btnLogCopy">📋 انسخ السجل</button><button class="sm" id="btnLogClear">🗑 امسح السجل</button></div>
+    <div id="log"></div>
+  </details>
 </section>
 
 </main>
@@ -320,6 +323,19 @@ function log(m){
   if(logEl.textContent.length>8000) logEl.textContent=logEl.textContent.slice(-5000);
   logEl.scrollTop=logEl.scrollHeight;
 }
+// نسخ السجل (مع سطر معلومات الإعدادات) ومسحه
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }catch{}
+  try{ const a=document.createElement("textarea"); a.value=t; a.style.position="fixed"; a.style.opacity="0"; document.body.appendChild(a); a.select();
+    const ok=document.execCommand("copy"); a.remove(); return ok; }catch{ return false; }
+}
+$("btnLogCopy").onclick=async()=>{
+  const c=cfg(), head="# "+$("ttype").value+" | baud "+c.baud+" | RX "+c.rx+" TX "+c.tx+(c.hw?" (Serial)":" (SoftwareSerial)")+" | v"+CODE_VER+" | rx bytes "+rxBytes+"\n";
+  const t=logEl.textContent.trim()?head+logEl.textContent:head+"(السجل فارغ)";
+  const b=$("btnLogCopy"); b.textContent=(await copyText(t))?"✅ تم النسخ — الصقه في المحادثة":"❌ تعذّر النسخ: حدّد النص يدويًا";
+  setTimeout(()=>b.textContent="📋 انسخ السجل",3000);
+};
+$("btnLogClear").onclick=()=>{ logEl.textContent=""; };
 function notify(msg,kind){
   const box=$("toasts"), t=document.createElement("div"); t.className="toast "+(kind||""); t.textContent=msg; box.appendChild(t);
   log(msg); setTimeout(()=>t.remove(),4800); while(box.children.length>3) box.firstChild.remove();
