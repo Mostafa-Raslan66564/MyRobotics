@@ -108,6 +108,9 @@
   .toast.bad{background:#c8333f}.toast.warn{background:#b97800}.toast.ok{background:#12875a}
   .cf{position:fixed;top:-50px;z-index:99;pointer-events:none;animation:fall 2.6s linear forwards}
   @keyframes fall{to{transform:translateY(115vh) rotate(420deg)}}
+  .picks{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center;direction:ltr;vertical-align:middle}
+  .picks label{display:inline-flex;flex-direction:column;align-items:center;font-size:11px;font-weight:800}
+  .picks select{max-width:190px;padding:6px}
 </style>
 </head>
 <body>
@@ -135,19 +138,19 @@
 <section id="L1" class="lvl">
   <div class="card">
     <h2>🧠 المرحلة الأولى: جهّز دماغ السيارة</h2>
-    <div class="hint">تُنجَز هذه المرحلة <b>مرة واحدة فقط</b>. اكتب أرقام الأرجل التي وصلتَ بها أسلاك المشغّل (أربعة أرقام بأي ترتيب)، وسأتولى تجهيز كل ما عدا ذلك تلقائيًا.</div>
-    <input type="text" id="pins" data-p class="pinsin" value="6 7 8 9" inputmode="numeric" autocomplete="off">
+    <div class="hint">تُنجَز هذه المرحلة <b>مرة واحدة فقط</b>. اختر من القوائم الأرجل التي وصلتَ بها أسلاك المشغّل، وسأتولى تجهيز كل ما عدا ذلك تلقائيًا.</div>
+    <input type="hidden" id="pins" data-p value="6 7 8 9"><span class="picks" data-pick="pins"></span>
     <div class="msg" id="pinsMsg"></div>
     <div class="row"><label class="hint">كم عدد مشغّلات المحركات لديك؟ <select id="ndrv" data-p><option value="1">1</option><option value="2">2</option></select></label></div>
     <div id="drv2Box">
-      <div class="row"><label class="hint">أرجل المشغّل الثاني (IN1 إلى IN4) <input type="text" id="pins2" data-p placeholder="فارغة = نفس أرجل الأول" style="width:200px;text-align:center;direction:ltr"></label></div>
-      <div class="hint">يجب أن يتصل بكل مشغّل محرك يمين ومحرك يسار (مثلاً: واحد للأمام وواحد للخلف). إن وصلتَ مداخل المشغّلَين على نفس الأرجل (IN1 مع IN1 وهكذا) فاترك الخانة فارغة.</div>
+      <div class="row"><label class="hint">أرجل المشغّل الثاني (IN1 إلى IN4) <input type="hidden" id="pins2" data-p value=""><span class="picks" data-pick="pins2"></span></label></div>
+      <div class="hint">يجب أن يتصل بكل مشغّل محرك يمين ومحرك يسار (مثلاً: واحد للأمام وواحد للخلف). إن وصلتَ مداخل المشغّلَين على نفس الأرجل (IN1 مع IN1 وهكذا) فاختر «نفس الأول».</div>
       <div class="msg" id="drvMsg"></div>
     </div>
     <div class="hint" style="margin-top:14px">منفذا البلوتوث في الأردوينو. إن لم تغيّرهما يبقيان على الوضع الافتراضي: <b>RX = 0</b> و<b>TX = 1</b>.</div>
     <div class="row">
-      <label class="hint">RX (يُوصَل بـ TXD البلوتوث) <input type="text" id="btrx" data-p value="0" inputmode="numeric" autocomplete="off" style="width:70px;text-align:center;direction:ltr"></label>
-      <label class="hint">TX (يُوصَل بـ RXD البلوتوث) <input type="text" id="bttx" data-p value="1" inputmode="numeric" autocomplete="off" style="width:70px;text-align:center;direction:ltr"></label>
+      <label class="hint">RX (يُوصَل بـ TXD البلوتوث) <input type="hidden" id="btrx" data-p value="0"><span class="picks" data-pick="btrx"></span></label>
+      <label class="hint">TX (يُوصَل بـ RXD البلوتوث) <input type="hidden" id="bttx" data-p value="1"><span class="picks" data-pick="bttx"></span></label>
     </div>
     <div class="hint" id="btNote"></div>
   </div>
@@ -155,14 +158,14 @@
     <h2>📏 حساسات المسافة والمنبّه الصوتي</h2>
     <div class="row"><label class="hint">كم عدد الحساسات لديك؟ <select id="scount" data-p><option value="0">لا يوجد</option><option value="1">1</option><option value="2">2 (الأمام والخلف)</option><option value="4">4 (كل الجهات)</option></select></label>
       <select id="sone" data-p><option value="1">الحساس في الخلف</option><option value="0">الحساس في الأمام</option></select></div>
-      <div class="row sns" id="sns0"><b style="min-width:52px">الأمام</b><label class="hint">Trig <input type="text" id="trig0" data-p value="2" style="width:60px;text-align:center;direction:ltr"></label><label class="hint">Echo <input type="text" id="echo0" data-p value="3" style="width:60px;text-align:center;direction:ltr"></label></div>
-      <div class="row sns" id="sns1"><b style="min-width:52px">الخلف</b><label class="hint">Trig <input type="text" id="trig1" data-p value="4" style="width:60px;text-align:center;direction:ltr"></label><label class="hint">Echo <input type="text" id="echo1" data-p value="5" style="width:60px;text-align:center;direction:ltr"></label></div>
-      <div class="row sns" id="sns2"><b style="min-width:52px">اليسار</b><label class="hint">Trig <input type="text" id="trig2" data-p value="10" style="width:60px;text-align:center;direction:ltr"></label><label class="hint">Echo <input type="text" id="echo2" data-p value="11" style="width:60px;text-align:center;direction:ltr"></label></div>
-      <div class="row sns" id="sns3"><b style="min-width:52px">اليمين</b><label class="hint">Trig <input type="text" id="trig3" data-p value="12" style="width:60px;text-align:center;direction:ltr"></label><label class="hint">Echo <input type="text" id="echo3" data-p value="14" style="width:60px;text-align:center;direction:ltr"></label></div>
-      <div class="row"><label class="hint">رِجْل المنبّه الصوتي (اتركها فارغة إن لم يوجد) <input type="text" id="buzz" data-p value="15" style="width:60px;text-align:center;direction:ltr"></label>
+      <div class="row sns" id="sns0"><b style="min-width:52px">الأمام</b><label class="hint">Trig <input type="hidden" id="trig0" data-p value="2"><span class="picks" data-pick="trig0"></span></label><label class="hint">Echo <input type="hidden" id="echo0" data-p value="3"><span class="picks" data-pick="echo0"></span></label></div>
+      <div class="row sns" id="sns1"><b style="min-width:52px">الخلف</b><label class="hint">Trig <input type="hidden" id="trig1" data-p value="4"><span class="picks" data-pick="trig1"></span></label><label class="hint">Echo <input type="hidden" id="echo1" data-p value="5"><span class="picks" data-pick="echo1"></span></label></div>
+      <div class="row sns" id="sns2"><b style="min-width:52px">اليسار</b><label class="hint">Trig <input type="hidden" id="trig2" data-p value="10"><span class="picks" data-pick="trig2"></span></label><label class="hint">Echo <input type="hidden" id="echo2" data-p value="11"><span class="picks" data-pick="echo2"></span></label></div>
+      <div class="row sns" id="sns3"><b style="min-width:52px">اليمين</b><label class="hint">Trig <input type="hidden" id="trig3" data-p value="12"><span class="picks" data-pick="trig3"></span></label><label class="hint">Echo <input type="hidden" id="echo3" data-p value="14"><span class="picks" data-pick="echo3"></span></label></div>
+      <div class="row"><label class="hint">رِجْل المنبّه الصوتي <input type="hidden" id="buzz" data-p value="15"><span class="picks" data-pick="buzz"></span></label>
         <label class="hint">مسافة التنبيه (سم) <input type="text" id="limit" data-p value="30" style="width:60px;text-align:center;direction:ltr"></label></div>
     <div class="msg" id="snsMsg"></div>
-    <div class="hint">الأرقام من 2 إلى 13، أو A0=14 … A5=19. بعد أي تغيير هنا ارفع الكود من جديد.</div>
+    <div class="hint">المنفذ المحجوز يظهر باهتًا ولا يمكن اختياره. بعد أي تغيير هنا ارفع الكود من جديد.</div>
   </div>
   <div class="card">
     <div class="steps">
@@ -437,6 +440,66 @@ function setSmart(v){ saved.smart=v?1:0; persist(); renderSmart(); send("Y"+save
 $("btnSmart").onclick=()=>setSmart(saved.smart===0);
 ["ndrv","pins2","scount","sone","buzz","limit",...[0,1,2,3].flatMap(i=>["trig"+i,"echo"+i])].forEach(id=>["input","change"].forEach(ev=>$(id).addEventListener(ev,()=>{ checkSensors(); renderIno(); })));
 ["pins","btrx","bttx"].forEach(id=>$(id).addEventListener("input",checkSensors));
+
+/* ===================== قوائم اختيار الأرجل ===================== */
+const PICKS=["pins","btrx","bttx","pins2",...[0,1,2,3].flatMap(i=>["trig"+i,"echo"+i]),"buzz"];
+const isGroup=id=>id==="pins"||id==="pins2";
+function pickVals(id){
+  const t=($(id).value.toUpperCase().match(/A[0-5]|\d+|-/g)||[]).map(x=>x==="-"?"":x[0]==="A"?String(14+ +x.slice(1)):x);
+  return isGroup(id)?[0,1,2,3].map(i=>t[i]||""):[t[0]||""];
+}
+function setVals(id,v){ $(id).value=isGroup(id)?(v.every(x=>x==="")?"":v.map(x=>x===""?"-":x).join(" ")):v[0]; saved[id]=$(id).value; persist(); }
+function pickActive(id){
+  const m=id.match(/^(trig|echo)(\d)$/); if(m){ const n=$("scount").value, i=+m[2]; return n==="4"||(n==="2"&&i<2)||(n==="1"&&i===+$("sone").value); }
+  return id!=="pins2"||$("ndrv").value==="2";
+}
+function pickWho(id,i){
+  const m=id.match(/^(trig|echo)(\d)$/); if(m) return (m[1]==="trig"?"Trig ":"Echo ")+SIDES[+m[2]];
+  return {pins:"المشغّل IN"+(i+1),pins2:"المشغّل الثاني IN"+(i+1),btrx:"البلوتوث RX",bttx:"البلوتوث TX",buzz:"المنبّه الصوتي"}[id];
+}
+function usedPins(){
+  const u=new Map();
+  PICKS.filter(pickActive).forEach(id=>pickVals(id).forEach((v,i)=>{ if(v!==""&&!u.has(v)) u.set(v,{id,i}); }));
+  return u;
+}
+// عند تفعيل حساس أو مشغّل ثانٍ على رِجْل مشغولة: ننقله تلقائيًا إلى رِجْل فارغة
+function fixClashes(){
+  const taken=new Set();
+  PICKS.filter(pickActive).forEach(id=>{
+    const v=pickVals(id);
+    v.forEach((x,i)=>{ if(x==="") return;
+      if(taken.has(x)&&!["pins","btrx","bttx"].includes(id)){
+        const all=new Set([...usedPins().keys()]); x="";
+        for(let q=2;q<=19;q++) if(!all.has(String(q))&&!taken.has(String(q))){ x=String(q); break; }
+        v[i]=x; setVals(id,v);
+      }
+      if(x!=="") taken.add(x);
+    });
+  });
+}
+function drawPicks(){
+  const used=usedPins();
+  PICKS.forEach(id=>{
+    const box=document.querySelector('[data-pick="'+id+'"]'), v=pickVals(id), bt=id==="btrx"||id==="bttx";
+    box.innerHTML=v.map((cur,i)=>{
+      let o=id==="pins2"?'<option value="">نفس الأول</option>':id==="buzz"?'<option value="">لا يوجد</option>':"";
+      for(let q=0;q<=19;q++){
+        const k=String(q), u=used.get(k), mine=cur===k; let note="", off=false;
+        if(!mine&&u){ if(isGroup(id)&&u.id===id) note=" ⇄ تبديل مع IN"+(u.i+1); else{ note=" — محجوز: "+pickWho(u.id,u.i); off=true; } }
+        else if(!mine&&q<2&&!bt){ note=" — محجوز: منفذ USB"; off=true; }
+        o+='<option value="'+k+'"'+(mine?" selected":"")+(off?" disabled":"")+'>'+pinName(q)+note+'</option>';
+      }
+      return '<label>'+(isGroup(id)?"IN"+(i+1):"")+'<select data-i="'+i+'">'+o+'</select></label>';
+    }).join("");
+  });
+}
+function applyPicks(){ fixClashes(); drawPicks(); checkPins(); checkSensors(); renderIno(); }
+document.querySelectorAll("[data-pick]").forEach(box=>box.addEventListener("change",e=>{
+  const id=box.dataset.pick, v=pickVals(id), i=+e.target.dataset.i, nv=e.target.value;
+  if(isGroup(id)&&nv!==""){ const j=v.indexOf(nv); if(j>=0&&j!==i) v[j]=v[i]; }
+  v[i]=nv; setVals(id,v); applyPicks();
+}));
+["ndrv","scount","sone"].forEach(id=>$(id).addEventListener("change",applyPicks));
 
 /* ===================== الإعدادات وكود أردوينو ===================== */
 function pinName(n){ return n>=14?"A"+(n-14):"D"+n; }
@@ -1384,7 +1447,7 @@ function sendConfig(){
 
 /* ===================== التهيئة الأولية ===================== */
 document.querySelectorAll("#speeds button").forEach(b=>b.classList.toggle("on",+b.dataset.s===S.spd));
-setMode("head"); checkPins(); renderOrder(); renderLearn(); checkSensors(); renderSmart(); renderIno(); hud(); connUi("off");
+setMode("head"); checkPins(); renderOrder(); renderLearn(); renderSmart(); applyPicks(); hud(); connUi("off");
 if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) setStatus("⚠️ تحتاج الكاميرا إلى https أو localhost","warn");
 bootConnect();
 </script>
