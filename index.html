@@ -138,6 +138,12 @@
     <div class="hint">تُنجَز هذه المرحلة <b>مرة واحدة فقط</b>. اكتب أرقام الأرجل التي وصلتَ بها أسلاك المشغّل (أربعة أرقام بأي ترتيب)، وسأتولى تجهيز كل ما عدا ذلك تلقائيًا.</div>
     <input type="text" id="pins" data-p class="pinsin" value="6 7 8 9" inputmode="numeric" autocomplete="off">
     <div class="msg" id="pinsMsg"></div>
+    <div class="hint" style="margin-top:14px">منفذا البلوتوث في الأردوينو. إن لم تغيّرهما يبقيان على الوضع الافتراضي: <b>RX = 0</b> و<b>TX = 1</b>.</div>
+    <div class="row">
+      <label class="hint">RX (يُوصَل بـ TXD البلوتوث) <input type="text" id="btrx" data-p value="0" inputmode="numeric" autocomplete="off" style="width:70px;text-align:center;direction:ltr"></label>
+      <label class="hint">TX (يُوصَل بـ RXD البلوتوث) <input type="text" id="bttx" data-p value="1" inputmode="numeric" autocomplete="off" style="width:70px;text-align:center;direction:ltr"></label>
+    </div>
+    <div class="hint" id="btNote"></div>
   </div>
   <div class="card">
     <div class="steps">
@@ -146,7 +152,7 @@
     <button class="big sun" id="btnCopy">📋 انسخ كود السيارة</button>
     <div class="steps">
       <div class="stp"><i>2</i><div>افتح برنامج <b>أردوينو</b> (Arduino IDE)، وامسح كل ما فيه، ثم الصق الكود (Ctrl+V).</div></div>
-      <div class="stp"><i>3</i><div>افصل سلكَي البلوتوث مؤقتًا عن الرجلين 10 و11، واضغط زر <b>الرفع ➡</b>، ثم أعد السلكين إلى مكانهما.</div></div>
+      <div class="stp"><i>3</i><div>افصل سلكَي البلوتوث مؤقتًا عن الرجلين <b id="btPinsTxt">D0 وD1</b>، واضغط زر <b>الرفع ➡</b>، ثم أعد السلكين إلى مكانهما.</div></div>
     </div>
     <div class="row"><button class="sm" id="btnDl">⬇ نزّل الكود كملف</button></div>
     <div class="msg" id="brainSt">اتصل بالسيارة (المرحلة الثانية) وسنتحقق تلقائيًا من سلامة الكود ✅</div>
@@ -354,7 +360,10 @@ function pinName(n){ return n>=14?"A"+(n-14):"D"+n; }
 function cfg(){
   const n=($("pins").value.match(/\d+/g)||[]).map(Number), d=[6,7,8,9], c={};
   [1,2,3,4].forEach(i=>{ c["in"+i]=isNaN(n[i-1])?d[i-1]:n[i-1]; });
-  c.baud=parseInt($("baud").value)||9600; c.rx=10; c.tx=11; return c;
+  const pn=(id,d)=>{ const m=($(id).value||"").match(/\d+/); return m?+m[0]:d; };   // الفراغ = القيمة الافتراضية
+  c.baud=parseInt($("baud").value)||9600; c.rx=pn("btrx",0); c.tx=pn("bttx",1);
+  c.hw=(c.rx===0&&c.tx===1);   // الرجلان 0 و1 = UART العتادي (Serial)
+  return c;
 }
 function pinSig(c){ return [c.in1,c.in2,c.in3,c.in4,c.rx,c.tx].join("-"); }
 function genIno(c){
@@ -363,9 +372,10 @@ return `/*
   انسخ الكود كاملًا وارفعه مرة واحدة (أردوينو UNO + مشغّل L298N + بلوتوث HC-05)
   تُضبط السرعة والاتجاهات تلقائيًا من التطبيق
 */
-#include <SoftwareSerial.h>
+${c.hw?`// البلوتوث على UART العتادي (الرجلان 0 و1): افصل سلكَي البلوتوث عند رفع الكود ثم أعدهما
+#define LINK Serial`:`#include <SoftwareSerial.h>
 SoftwareSerial bt(${c.rx}, ${c.tx});
-#define LINK bt
+#define LINK bt`}
 
 const int pinIn[4] = {${c.in1}, ${c.in2}, ${c.in3}, ${c.in4}};
 byte roleIdx[4] = {0, 1, 2, 3};      // الأدوار: أمامي-أيمن، خلفي-أيمن، أمامي-أيسر، خلفي-أيسر (يضبطها التطبيق)
@@ -518,7 +528,7 @@ void loop() {
   while (LINK.available()) { handleByte((char)LINK.read()); lastRxMs = millis(); }
   unsigned long now = millis();
   // SoftwareSerial نصف مزدوج: أثناء الإرسال يفقد بايتات واردة. إن امتلأ المخزن نبلّغ التطبيق
-  if (LINK.overflow() && now - lastOvf > 2000) { lastOvf = now; LINK.println(F("OVF")); }
+${c.hw?"":`  if (LINK.overflow() && now - lastOvf > 2000) { lastOvf = now; LINK.println(F("OVF")); }`}
   if (testIdx >= 0) {                                    // أثناء الاختبار لا تتم قيادة
     if (now >= testUntil) { for (int i = 0; i < 4; i++) duty[i] = 0; testIdx = -1; LINK.println(F("TEST,END")); }
     refreshPins();
@@ -540,24 +550,31 @@ void loop() {
 `;
 }
 function checkPins(){
-  const raw=($("pins").value.match(/\d+/g)||[]).map(Number), m=$("pinsMsg"), bad=[];
+  const raw=($("pins").value.match(/\d+/g)||[]).map(Number), c=cfg(), m=$("pinsMsg"), bad=[];
   if(raw.length!==4) bad.push("يجب كتابة أربعة أرقام بالضبط (كتبتَ "+raw.length+").");
   else{
     if(new Set(raw).size<4) bad.push("يوجد رقم مكرر — لكل سلك رجل مختلفة.");
-    raw.forEach(n=>{ if(n<2||n>19) bad.push("الرقم "+n+" غير مناسب (استخدم من 2 إلى 13، أو A0=14 … A5=19)."); if(n===10||n===11) bad.push("الرقم "+n+" محجوز للبلوتوث، فاختر رقمًا آخر."); });
+    raw.forEach(n=>{
+      if(n<2||n>19) bad.push("الرقم "+n+" غير مناسب للمشغّل (استخدم من 2 إلى 13، أو A0=14 … A5=19).");
+      if(n===c.rx||n===c.tx) bad.push("الرقم "+n+" محجوز للبلوتوث، فاختر رقمًا آخر.");
+    });
   }
+  [c.rx,c.tx].forEach(n=>{ if(n<0||n>19) bad.push("منفذ البلوتوث "+n+" غير صالح (من 0 إلى 13، أو A0=14 … A5=19)."); });
+  if(c.rx===c.tx) bad.push("منفذا البلوتوث RX وTX يجب أن يكونا مختلفين.");
+  if(!c.hw&&(c.rx<2||c.tx<2)) bad.push("الرجلان 0 و1 للـ UART العتادي: إما أن تستخدمهما معًا (RX=0 وTX=1) أو تبتعد عنهما كليًا.");
   m.className="msg "+(bad.length?"bad":"ok");
   m.innerHTML=bad.length?bad.map(x=>"❌ "+x).join("<br>"):"✅ ممتاز! الأرقام: "+raw.map(pinName).join(" · ");
+  $("btNote").textContent=c.hw?"الوضع: UART العتادي (Serial) على D0 وD1 — أكثر استقرارًا، لكن يجب فصل سلكَي البلوتوث عند رفع الكود.":"الوضع: SoftwareSerial على "+pinName(c.rx)+" (RX) و"+pinName(c.tx)+" (TX).";
   return !bad.length;
 }
 function renderIno(){
-  const c=cfg(); $("inoCode").textContent=genIno(c);
+  const c=cfg(); $("inoCode").textContent=genIno(c); $("btPinsTxt").textContent=pinName(c.rx)+" وَ"+pinName(c.tx);
   const rows=[["البلوتوث VCC","5V"],["البلوتوث GND","GND"],["البلوتوث TXD","D"+c.rx],["البلوتوث RXD","D"+c.tx+" عبر مقسّم جهد (مقاومة 1kΩ ومقاومة 2kΩ)"],
     ["المشغّل IN1","D"+c.in1],["المشغّل IN2","D"+c.in2],["المشغّل IN3","D"+c.in3],["المشغّل IN4","D"+c.in4],
     ["المشغّل GND","GND الأردوينو + سالب البطارية"],["المشغّل 12V","موجب البطارية"]];
   $("wiring").innerHTML="<table><tr><th>الطرف</th><th>يُوصَل بـ</th></tr>"+rows.map(r=>`<tr><td>${r[0]}</td><td dir="ltr" style="text-align:start">${r[1]}</td></tr>`).join("")+"</table>";
 }
-$("pins").addEventListener("input",()=>{ checkPins(); renderIno(); renderCal(); });
+["pins","btrx","bttx"].forEach(id=>$(id).addEventListener("input",()=>{ checkPins(); renderIno(); renderCal(); }));
 $("baud").addEventListener("change",renderIno);
 $("btnCopy").onclick=async()=>{
   const t=genIno(cfg());
