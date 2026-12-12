@@ -99,8 +99,6 @@
   .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;direction:ltr;max-width:230px;margin:10px auto}
   .pad button{aspect-ratio:1;background:#f2f3ff;color:var(--ink);border:0;border-radius:16px;font-size:26px;cursor:pointer;touch-action:none}
   .pad button:active,.pad button.hot{background:var(--p);color:#fff}
-  #sim{width:100%;border-radius:16px;background:#f6f7ff;border:3px solid var(--line);display:block}
-  .score{font-size:20px;font-weight:900;text-align:center;margin-top:6px}
   #log{direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#4a566e;height:200px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;white-space:pre-wrap}
   .alertbar{position:sticky;top:96px;z-index:25;margin-bottom:12px;padding:12px 16px;border-radius:16px;font-weight:900;background:var(--warn-s);color:#8a5a00;border:2px solid var(--warn)}
   #toasts{position:fixed;bottom:16px;inset-inline:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:60;pointer-events:none}
@@ -138,13 +136,13 @@
 <section id="L1" class="lvl">
   <div class="card">
     <h2>🧠 المرحلة الأولى: جهّز دماغ السيارة</h2>
-    <div class="hint">تُنجَز هذه المرحلة <b>مرة واحدة فقط</b>. اختر من القوائم الأرجل التي وصلتَ بها أسلاك المشغّل، وسأتولى تجهيز كل ما عدا ذلك تلقائيًا.</div>
-    <input type="hidden" id="pins" data-p value="6 7 8 9"><span class="picks" data-pick="pins"></span>
+    <div class="hint">تُنجَز هذه المرحلة <b>مرة واحدة فقط</b>. اكتب أرقام الأرجل الأربعة التي وصلتَ بها أسلاك المشغّل، من IN1 إلى IN4 (من 0 إلى 13، أو A0 إلى A5)، وسأتولى تجهيز كل ما عدا ذلك تلقائيًا.</div>
+    <input type="text" id="pins" data-p class="pinsin" value="6 7 8 9" placeholder="6 7 8 9" autocomplete="off">
     <div class="msg" id="pinsMsg"></div>
     <div class="row"><label class="hint">كم عدد مشغّلات المحركات لديك؟ <select id="ndrv" data-p><option value="1">1</option><option value="2">2</option></select></label></div>
     <div id="drv2Box">
-      <div class="row"><label class="hint">أرجل المشغّل الثاني (IN1 إلى IN4) <input type="hidden" id="pins2" data-p value=""><span class="picks" data-pick="pins2"></span></label></div>
-      <div class="hint">يجب أن يتصل بكل مشغّل محرك يمين ومحرك يسار (مثلاً: واحد للأمام وواحد للخلف). إن وصلتَ مداخل المشغّلَين على نفس الأرجل (IN1 مع IN1 وهكذا) فاختر «نفس الأول».</div>
+      <div class="row"><label class="hint">أرجل المشغّل الثاني (IN1 إلى IN4) <input type="text" id="pins2" data-p style="width:220px;text-align:center;direction:ltr" value="" placeholder="فارغة = نفس أرجل الأول" autocomplete="off"></label></div>
+      <div class="hint">يجب أن يتصل بكل مشغّل محرك يمين ومحرك يسار (مثلاً: واحد للأمام وواحد للخلف). إن وصلتَ مداخل المشغّلَين على نفس الأرجل (IN1 مع IN1 وهكذا) فاترك الخانة فارغة.</div>
       <div class="msg" id="drvMsg"></div>
     </div>
     <div class="hint" style="margin-top:14px">منفذا البلوتوث في الأردوينو. إن لم تغيّرهما يبقيان على الوضع الافتراضي: <b>RX = 0</b> و<b>TX = 1</b>.</div>
@@ -311,13 +309,6 @@
     <div class="hint center">أو استخدم الأسهم / مفاتيح WASD · <b>مفتاح المسافة أو Esc = توقف فوري</b></div>
   </div>
 
-  <div class="card">
-    <h2>⭐ ساحة النجوم</h2>
-    <div class="hint">تتحرك السيارة الصغيرة كما تتحرك سيارتك الحقيقية. اجمع أكبر عدد من النجوم!</div>
-    <canvas id="sim" width="360" height="240"></canvas>
-    <div class="score" id="score">⭐ 0</div>
-  </div>
-
   <details><summary>🪲 السجل (لتشخيص المشكلات)</summary>
     <div class="row"><button class="sm" id="btnLogCopy">📋 انسخ السجل</button><button class="sm" id="btnLogClear">🗑 امسح السجل</button></div>
     <div id="log"></div>
@@ -408,7 +399,8 @@ document.querySelectorAll(".lv").forEach(b=>b.onclick=()=>showLevel(b.dataset.l)
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showLevel(b.dataset.go));
 
 /* ===================== الحساسات ===================== */
-function raw2(){ return $("ndrv").value==="2"?($("pins2").value.toUpperCase().match(/A[0-5]|\d+/g)||[]).map(x=>x[0]==="A"?14+ +x.slice(1):+x):[]; }
+function parsePins(t){ return (t.toUpperCase().match(/A[0-5]|\d+/g)||[]).map(x=>x[0]==="A"?14+ +x.slice(1):+x); }
+function raw2(){ return $("ndrv").value==="2"?parsePins($("pins2").value):[]; }
 function drv2(){ const r=raw2(); return r.length===4?r:null; }
 const SIDES=["الأمام","الخلف","اليسار","اليمين"];
 function pinNum(id){ const v=$(id).value.trim().toUpperCase(), a=v.match(/^A([0-5])$/), m=v.match(/\d+/); return a?14+ +a[1]:m?+m[0]:-1; }
@@ -424,7 +416,7 @@ function checkSensors(){
   const take=(p,who)=>{ if(p<2||p>19) bad.push(who+": رقم الرجل غير صالح."); else if(used.has(p)) bad.push(who+": الرجل "+pinName(p)+" مستعملة لـ"+used.get(p)+"."); else used.set(p,who); };
   const r2=raw2(), bad2=[];
   if(r2.length&&r2.length!==4) bad2.push("اكتب أربعة أرقام للمشغّل الثاني، أو اترك الخانة فارغة.");
-  r2.forEach(p=>{ if(p<2||p>19||used.has(p)) bad2.push("الرجل "+pinName(p)+" غير صالحة أو مستعملة."); else used.set(p,"المشغّل الثاني"); });
+  r2.forEach(p=>{ if(p<0||p>19||used.has(p)) bad2.push("الرجل "+pinName(p)+" غير صالحة أو مستعملة."); else used.set(p,"المشغّل الثاني"); });
   $("drv2Box").classList.toggle("hide",$("ndrv").value!=="2");
   $("drvMsg").className="msg bad"; $("drvMsg").innerHTML=bad2.map(x=>"❌ "+x).join("<br>");
   sn.forEach((x,i)=>{ const on=x.t!==-1||x.e!==-1; $("sns"+i).classList.toggle("hide",!on); if(on){ take(x.t,"Trig "+SIDES[i]); take(x.e,"Echo "+SIDES[i]); } });
@@ -444,11 +436,13 @@ $("btnSmart").onclick=()=>setSmart(saved.smart===0);
 /* ===================== قوائم اختيار الأرجل ===================== */
 const PICKS=["pins","btrx","bttx","pins2",...[0,1,2,3].flatMap(i=>["trig"+i,"echo"+i]),"buzz"];
 const isGroup=id=>id==="pins"||id==="pins2";
+function typedPins(id){ if(id==="pins"){ const c=cfg(); return [c.in1,c.in2,c.in3,c.in4].map(String); } return raw2().map(String); }
 function pickVals(id){
+  if(isGroup(id)) return typedPins(id);
   const t=($(id).value.toUpperCase().match(/A[0-5]|\d+|-/g)||[]).map(x=>x==="-"?"":x[0]==="A"?String(14+ +x.slice(1)):x);
-  return isGroup(id)?[0,1,2,3].map(i=>t[i]||""):[t[0]||""];
+  return [t[0]||""];
 }
-function setVals(id,v){ $(id).value=isGroup(id)?(v.every(x=>x==="")?"":v.map(x=>x===""?"-":x).join(" ")):v[0]; saved[id]=$(id).value; persist(); }
+function setVals(id,v){ $(id).value=v[0]; saved[id]=$(id).value; persist(); }
 function pickActive(id){
   const m=id.match(/^(trig|echo)(\d)$/); if(m){ const n=$("scount").value, i=+m[2]; return n==="4"||(n==="2"&&i<2)||(n==="1"&&i===+$("sone").value); }
   return id!=="pins2"||$("ndrv").value==="2";
@@ -464,47 +458,49 @@ function usedPins(){
 }
 // عند تفعيل حساس أو مشغّل ثانٍ على رِجْل مشغولة: ننقله تلقائيًا إلى رِجْل فارغة
 function fixClashes(){
-  const taken=new Set();
-  PICKS.filter(pickActive).forEach(id=>{
-    const v=pickVals(id);
-    v.forEach((x,i)=>{ if(x==="") return;
-      if(taken.has(x)&&!["pins","btrx","bttx"].includes(id)){
-        const all=new Set([...usedPins().keys()]); x="";
-        for(let q=2;q<=19;q++) if(!all.has(String(q))&&!taken.has(String(q))){ x=String(q); break; }
-        v[i]=x; setVals(id,v);
-      }
-      if(x!=="") taken.add(x);
-    });
+  const motor=new Set([...typedPins("pins"),...typedPins("pins2")]), taken=new Set(motor);
+  // المشغّل أولًا: إن أخذ المنفذ 0 أو 1 انتقل البلوتوث إلى رِجْلين أخريين
+  const usb=motor.has("0")||motor.has("1"), moved=[];
+  PICKS.filter(id=>!isGroup(id)&&pickActive(id)).forEach(id=>{
+    let x=pickVals(id)[0]; if(x==="") return;
+    const bt=id==="btrx"||id==="bttx";
+    if(taken.has(x)||(bt&&usb&&+x<2)){
+      const all=usedPins(); x="";
+      for(let q=2;q<=19;q++) if(!all.has(String(q))&&!taken.has(String(q))){ x=String(q); break; }
+      setVals(id,[x]); if(bt) moved.push((id==="btrx"?"RX":"TX")+" → "+pinName(+x));
+    }
+    if(x!=="") taken.add(x);
   });
+  if(moved.length) notify("انتقل البلوتوث إلى رِجْل أخرى، فانقل سلكه: "+moved.join(" ، "),"warn");
 }
 function drawPicks(){
   const used=usedPins();
-  PICKS.forEach(id=>{
+  PICKS.filter(id=>!isGroup(id)).forEach(id=>{
     const box=document.querySelector('[data-pick="'+id+'"]'), v=pickVals(id), bt=id==="btrx"||id==="bttx";
     box.innerHTML=v.map((cur,i)=>{
-      let o=id==="pins2"?'<option value="">نفس الأول</option>':id==="buzz"?'<option value="">لا يوجد</option>':"";
+      let o=id==="buzz"?'<option value="">لا يوجد</option>':"";
       for(let q=0;q<=19;q++){
         const k=String(q), u=used.get(k), mine=cur===k; let note="", off=false;
-        if(!mine&&u){ if(isGroup(id)&&u.id===id) note=" ⇄ تبديل مع IN"+(u.i+1); else{ note=" — محجوز: "+pickWho(u.id,u.i); off=true; } }
+        if(!mine&&u){ note=" — محجوز: "+pickWho(u.id,u.i); off=true; }
         else if(!mine&&q<2&&!bt){ note=" — محجوز: منفذ USB"; off=true; }
         o+='<option value="'+k+'"'+(mine?" selected":"")+(off?" disabled":"")+'>'+pinName(q)+note+'</option>';
       }
-      return '<label>'+(isGroup(id)?"IN"+(i+1):"")+'<select data-i="'+i+'">'+o+'</select></label>';
+      return '<label><select data-i="'+i+'">'+o+'</select></label>';
     }).join("");
   });
 }
 function applyPicks(){ fixClashes(); drawPicks(); checkPins(); checkSensors(); renderIno(); }
 document.querySelectorAll("[data-pick]").forEach(box=>box.addEventListener("change",e=>{
   const id=box.dataset.pick, v=pickVals(id), i=+e.target.dataset.i, nv=e.target.value;
-  if(isGroup(id)&&nv!==""){ const j=v.indexOf(nv); if(j>=0&&j!==i) v[j]=v[i]; }
   v[i]=nv; setVals(id,v); applyPicks();
 }));
-["ndrv","scount","sone"].forEach(id=>$(id).addEventListener("change",applyPicks));
+["ndrv","scount","sone","pins","pins2"].forEach(id=>$(id).addEventListener("change",applyPicks));
+["pins","pins2"].forEach(id=>$(id).addEventListener("input",()=>{ drawPicks(); checkSensors(); }));
 
 /* ===================== الإعدادات وكود أردوينو ===================== */
 function pinName(n){ return n>=14?"A"+(n-14):"D"+n; }
 function cfg(){
-  const n=($("pins").value.match(/\d+/g)||[]).map(Number), d=[6,7,8,9], c={};
+  const n=parsePins($("pins").value), d=[6,7,8,9], c={};
   [1,2,3,4].forEach(i=>{ c["in"+i]=isNaN(n[i-1])?d[i-1]:n[i-1]; });
   const pn=(id,d)=>{ const m=($(id).value||"").match(/\d+/); return m?+m[0]:d; };   // الفراغ = القيمة الافتراضية
   c.baud=parseInt($("baud").value)||9600; c.rx=pn("btrx",0); c.tx=pn("bttx",1);
@@ -762,12 +758,12 @@ ${c.hw?"":`  if (LINK.overflow() && now - lastOvf > 2000) { lastOvf = now; LINK.
 `;
 }
 function checkPins(){
-  const raw=($("pins").value.match(/\d+/g)||[]).map(Number), c=cfg(), m=$("pinsMsg"), bad=[];
+  const raw=parsePins($("pins").value), c=cfg(), m=$("pinsMsg"), bad=[];
   if(raw.length!==4) bad.push("يجب كتابة أربعة أرقام بالضبط (كتبتَ "+raw.length+").");
   else{
     if(new Set(raw).size<4) bad.push("يوجد رقم مكرر — لكل سلك رجل مختلفة.");
     raw.forEach(n=>{
-      if(n<2||n>19) bad.push("الرقم "+n+" غير مناسب للمشغّل (استخدم من 2 إلى 13، أو A0=14 … A5=19).");
+      if(n<0||n>19) bad.push("الرقم "+n+" غير موجود في الأردوينو (من 0 إلى 13، أو A0 إلى A5).");
       if(n===c.rx||n===c.tx) bad.push("الرقم "+n+" محجوز للبلوتوث، فاختر رقمًا آخر.");
     });
   }
@@ -775,7 +771,7 @@ function checkPins(){
   if(c.rx===c.tx) bad.push("منفذا البلوتوث RX وTX يجب أن يكونا مختلفين.");
   if(!c.hw&&(c.rx<2||c.tx<2)) bad.push("الرجلان 0 و1 للـ UART العتادي: إما أن تستخدمهما معًا (RX=0 وTX=1) أو تبتعد عنهما كليًا.");
   m.className="msg "+(bad.length?"bad":"ok");
-  m.innerHTML=bad.length?bad.map(x=>"❌ "+x).join("<br>"):"✅ ممتاز! الأرقام: "+raw.map(pinName).join(" · ");
+  m.innerHTML=bad.length?bad.map(x=>"❌ "+x).join("<br>"):"✅ ممتاز! الأرقام: "+raw.map(pinName).join(" · ")+(raw.some(n=>n<2)?"<br>⚠️ المنفذان 0 و1 يُستعملان في رفع الكود: افصل سلكهما عن الأردوينو أثناء الرفع ثم أعده.":"");
   $("btNote").textContent=c.hw?"الوضع: UART العتادي (Serial) على D0 وD1 — أكثر استقرارًا، لكن يجب فصل سلكَي البلوتوث عند رفع الكود.":"الوضع: SoftwareSerial على "+pinName(c.rx)+" (RX) و"+pinName(c.tx)+" (TX).";
   return !bad.length;
 }
@@ -1335,40 +1331,6 @@ stage.addEventListener("pointerdown",e=>{
   const h=rgb2hsv(R,G,B); target={r:R,g:G,b:B,h:h.h,s:h.s,v:h.v};
   log("لون الهدف: rgb("+R+","+G+","+B+")"); beep(600);
 });
-
-/* ===================== ساحة النجوم (المحاكاة) ===================== */
-const sim=$("sim"), sc=sim.getContext("2d");
-const car={x:180,y:120,a:-Math.PI/2,trail:[]}; let simT=performance.now();
-const MUL={F:[1,1],B:[-1,-1],L:[-1,1],R:[1,-1],G:[.35,1],I:[1,.35],H:[-.35,-1],J:[-1,-.35],S:[0,0]};
-let stars=[], score=0;
-function newStar(){ return {x:30+Math.random()*(sim.width-60),y:30+Math.random()*(sim.height-60)}; }
-for(let i=0;i<4;i++) stars.push(newStar());
-function simLoop(t){
-  requestAnimationFrame(simLoop);
-  const dt=Math.min(.05,(t-simT)/1000); simT=t;
-  const [l,r]=MUL[S.cmd]||[0,0], p=S.eff/100;
-  const sp=(l+r)/2*p*150, om=(r-l)/2*p*2.4;
-  car.a-=om*dt; car.x+=Math.cos(car.a)*sp*dt; car.y+=Math.sin(car.a)*sp*dt;
-  let wrapped=false;
-  if(car.x<0){car.x+=sim.width;wrapped=true} if(car.x>sim.width){car.x-=sim.width;wrapped=true}
-  if(car.y<0){car.y+=sim.height;wrapped=true} if(car.y>sim.height){car.y-=sim.height;wrapped=true}
-  if(wrapped) car.trail=[];
-  if(sp||om){ car.trail.push([car.x,car.y]); if(car.trail.length>120) car.trail.shift(); } else if(car.trail.length) car.trail.shift();
-  stars.forEach((s,i)=>{ if(Math.hypot(s.x-car.x,s.y-car.y)<22){ score++; stars[i]=newStar(); beep(880); $("score").textContent="⭐ "+score; if(score%5===0) celebrate(); } });
-  sc.clearRect(0,0,sim.width,sim.height);
-  sc.strokeStyle="#e6e9fb"; sc.lineWidth=1;
-  for(let x=0;x<sim.width;x+=30){ sc.beginPath(); sc.moveTo(x,0); sc.lineTo(x,sim.height); sc.stroke(); }
-  for(let y=0;y<sim.height;y+=30){ sc.beginPath(); sc.moveTo(0,y); sc.lineTo(sim.width,y); sc.stroke(); }
-  sc.font="24px serif"; sc.textAlign="center"; sc.textBaseline="middle";
-  stars.forEach(s=>sc.fillText("⭐",s.x,s.y));
-  if(car.trail.length>1){ sc.beginPath(); car.trail.forEach((q,i)=>i?sc.lineTo(q[0],q[1]):sc.moveTo(q[0],q[1])); sc.strokeStyle="rgba(91,75,255,.35)"; sc.lineWidth=4; sc.lineCap="round"; sc.stroke(); }
-  sc.save(); sc.translate(car.x,car.y); sc.rotate(car.a+Math.PI/2);
-  sc.fillStyle="#5b4bff"; sc.beginPath(); sc.roundRect(-13,-20,26,40,6); sc.fill();
-  sc.fillStyle="#1d2140"; sc.fillRect(-17,-16,5,12); sc.fillRect(12,-16,5,12); sc.fillRect(-17,6,5,12); sc.fillRect(12,6,5,12);
-  sc.fillStyle="#fff"; sc.beginPath(); sc.arc(0,-12,4,0,7); sc.fill();
-  sc.restore();
-}
-requestAnimationFrame(simLoop);
 
 /* ===================== تعليم الاتجاهات (في التطبيق فقط، دون تغيير كود الأردوينو) ===================== */
 const MOVES={F:"⬆️ سارت إلى الأمام",B:"⬇️ سارت إلى الخلف",L:"⬅️ دارت يسارًا",R:"➡️ دارت يمينًا",N:"❌ لم تتحرك"};
