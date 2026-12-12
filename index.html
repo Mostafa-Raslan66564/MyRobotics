@@ -207,6 +207,13 @@
 
 <section id="L3" class="lvl hide">
   <div class="card">
+    <h2>🎓 علّم التطبيق الاتجاهات</h2>
+    <div class="hint">اضغط كل «تجربة»، ثم اختر ما فعلته السيارة فعلًا. لا حاجة إلى رفع أي كود.</div>
+    <div id="learn"></div>
+    <div class="msg" id="learnMsg"></div>
+    <div class="row"><button class="sm" id="learnReset">↺ امسح ما تعلّمه</button></div>
+  </div>
+  <div class="card">
     <h2>🔁 المرحلة الثالثة: ترتيب أسلاك المشغّل</h2>
     <div class="hint">ارفع السيارة عن الأرض، ثم اضغط «جرّب للأمام». إذا دارت العجلات للخلف، اختر الترتيب الآخر. احتمالان فقط، ولا حاجة إلى إعادة رفع الكود.</div>
     <div class="row">
@@ -929,7 +936,7 @@ function tick(){
   // أثناء الحركة نكرر الأمر كل 250 مللي ثانية (مع مهلة الأمان 1000 في الأردوينو)،
   // وفي الخمول كل ثانية فقط، فيقل الوارد على SoftwareSerial وتجد نبضات الحياة فجوات للإرسال
   const gap=cmd==="S"?1000:250;
-  if(cmd!==sentCmd||now-tC>gap){ if(cmd!==sentCmd) log("→ "+cmd+" ("+S.eff+"%)"); out+=cmd; sentCmd=cmd; tC=now; }
+  if(cmd!==sentCmd||now-tC>gap){ if(cmd!==sentCmd) log("→ "+cmd+" ("+S.eff+"%)"); out+=wire(cmd); sentCmd=cmd; tC=now; }
   if(out) send(out, cmd==="S");
 
   // تحديث الواجهة
@@ -1148,6 +1155,37 @@ function simLoop(t){
 }
 requestAnimationFrame(simLoop);
 
+/* ===================== تعليم الاتجاهات (في التطبيق فقط، دون تغيير كود الأردوينو) ===================== */
+const MOVES={F:"⬆️ مشت للأمام",B:"⬇️ مشت للخلف",L:"⬅️ دارت يسارًا",R:"➡️ دارت يمينًا",N:"❌ لم تتحرك"};
+saved.seen=saved.seen||{};   // الحرف المرسل ← ما فعلته السيارة
+function cmdMap(){           // الحركة المطلوبة ← الحرف الذي يُرسل
+  const m={}; ["F","B","L","R"].forEach(c=>{ const v=saved.seen[c]; if(v&&v!=="N") m[v]=c; });
+  return Object.keys(m).length===4?m:null;
+}
+function wire(c){
+  const m=cmdMap(); if(!m||c==="S") return c;
+  if(["F","B","L","R"].every(k=>m[k]===k)) return c;
+  return m[c]||m[c==="G"||c==="I"?"F":"B"];   // المائل يصير أمامًا أو خلفًا
+}
+function renderLearn(){
+  $("learn").innerHTML=["F","B","L","R"].map((c,i)=>`<div class="row"><button class="sm" data-send="${c}">▶ تجربة ${i+1}</button><select data-seen="${c}"><option value="">ماذا فعلت؟</option>${Object.entries(MOVES).map(([k,v])=>`<option value="${k}"${saved.seen[c]===k?" selected":""}>${v}</option>`).join("")}</select></div>`).join("");
+  const all=Object.values(saved.seen).filter(Boolean), msg=$("learnMsg");
+  if(cmdMap()){ msg.className="msg ok"; msg.textContent="✅ تعلّم التطبيق الاتجاهات. جرّب القيادة."; }
+  else if(all.includes("N")){ msg.className="msg bad"; msg.textContent="يوجد أمر لا يحرّك السيارة أبدًا. أرسل لي أرقام التجارب التي لم تتحرك فيها وما فعلته البقية."; }
+  else if(all.length===4){ msg.className="msg warn"; msg.textContent="تجربتان أعطتا الإجابة نفسها. أعد التجربة وانتبه للفرق."; }
+  else{ msg.className="msg"; msg.textContent=""; }
+}
+$("learn").addEventListener("change",e=>{ const c=e.target.dataset.seen; if(!c) return; saved.seen[c]=e.target.value; persist(); renderLearn(); if(cmdMap()&&link) mark("cal","تعلّمنا الاتجاهات! 🎓"); });
+$("learn").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-send]"); if(!b||S.testing) return;
+  if(!link){ notify("أيقظ السيارة أولًا (المرحلة الثانية)","warn"); return; }
+  if(S.armed) setArmed(false);
+  S.testing=true;
+  try{ send("V85\nW85\n",true); for(let i=0;i<10;i++){ send(b.dataset.send,true); await sleep(100); } }   // الحرف كما هو، دون ترجمة
+  finally{ send("S",true); S.testing=false; sentV=-1; sentW=-1; sentCmd=""; }
+});
+$("learnReset").onclick=()=>{ saved.seen={}; persist(); renderLearn(); };
+
 /* ===================== ترتيب الأسلاك (احتمالان) ===================== */
 function orderRev(){ return saved.order===1; }
 function renderOrder(){
@@ -1155,13 +1193,13 @@ function renderOrder(){
   $("ordMsg").className="msg ok"; $("ordMsg").textContent="✅ الترتيب الحالي: "+(orderRev()?"بالعكس":"مثل ما أدخلتها");
 }
 document.querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>{
-  saved.order=+b.dataset.order; persist(); renderOrder(); renderIno(); sendConfig(); if(link) mark("cal","تم ضبط الترتيب! 🔁");
+  saved.order=+b.dataset.order; saved.seen={}; persist(); renderLearn(); renderOrder(); renderIno(); sendConfig(); if(link) mark("cal","تم ضبط الترتيب! 🔁");
 });
 document.querySelector("[data-try]").onclick=async()=>{
   if(!link){ $("btMotorMsg").textContent="أيقظ السيارة أولًا."; return; }
   if(S.armed) setArmed(false);
   S.testing=true;
-  try{ send("V40\n",true); for(let i=0;i<8;i++){ send("F",true); await sleep(100); } }
+  try{ send("V40\n",true); for(let i=0;i<8;i++){ send(wire("F"),true); await sleep(100); } }
   finally{ send("S",true); S.testing=false; sentV=-1; sentCmd=""; }
 };
 
@@ -1176,7 +1214,7 @@ async function motorTest(){
     const steps=[["F","أمام","العجلتان إلى الأمام"],["B","خلف","العجلتان إلى الخلف"],["L","دوران إلى اليسار","اليمنى إلى الأمام واليسرى إلى الخلف"],["R","دوران إلى اليمين","اليسرى إلى الأمام واليمنى إلى الخلف"]];
     for(const [c,nm,hint] of steps){
       m.textContent="⏳ "+nm+" — المفترض: "+hint;
-      for(let i=0;i<7;i++){ send(c,true); await sleep(100); }
+      for(let i=0;i<7;i++){ send(wire(c),true); await sleep(100); }
       send("S",true); await sleep(600);
     }
     m.textContent="✅ انتهى الاختبار. إن كان الأمام معكوسًا فاختر الترتيب الآخر.";
@@ -1193,7 +1231,7 @@ function sendConfig(){
 
 /* ===================== التهيئة الأولية ===================== */
 document.querySelectorAll("#speeds button").forEach(b=>b.classList.toggle("on",+b.dataset.s===S.spd));
-setMode("head"); checkPins(); renderOrder(); renderIno(); hud(); connUi("off");
+setMode("head"); checkPins(); renderOrder(); renderLearn(); renderIno(); hud(); connUi("off");
 if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) setStatus("⚠️ تحتاج الكاميرا إلى https أو localhost","warn");
 bootConnect();
 </script>
