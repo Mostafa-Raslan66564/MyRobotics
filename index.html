@@ -508,7 +508,16 @@ function drawPicks(){
 function applyPicks(){ fixClashes(); drawPicks(); checkPins(); checkSensors(); renderIno(); }
 document.querySelectorAll("[data-pick]").forEach(box=>box.addEventListener("change",e=>{
   const id=box.dataset.pick, v=pickVals(id), i=+e.target.dataset.i, nv=e.target.value;
-  v[i]=nv; setVals(id,v); applyPicks();
+  v[i]=nv; setVals(id,v);
+  if(id==="btrx"||id==="bttx"){   // رجلا البلوتوث: إما 0 و1 معًا أو كلتاهما من 2 فما فوق
+    const o=id==="btrx"?"bttx":"btrx", x=+nv, y=+$(o).value;
+    if((x<2)!==(y<2)){
+      if(x<2){ setVals("btrx",["0"]); setVals("bttx",["1"]); notify("أعدتُ البلوتوث إلى الوضع الافتراضي RX=D0 وTX=D1.","warn"); }
+      else{ const all=usedPins(); let f=""; for(let q=2;q<=19;q++) if(!all.has(String(q))&&q!==x){ f=String(q); break; }
+        setVals(o,[f]); notify("غيّرتُ الرجل الثانية للبلوتوث تلقائيًا إلى "+pinName(+f)+" فانقل سلكها.","warn"); }
+    }
+  }
+  applyPicks();
 }));
 ["ndrv","scount","sone","hasBuzz","pins","pins2"].forEach(id=>$(id).addEventListener("change",applyPicks));
 ["pins","pins2"].forEach(id=>$(id).addEventListener("input",()=>{ drawPicks(); checkSensors(); }));
