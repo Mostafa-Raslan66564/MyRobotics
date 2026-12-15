@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b4bff">
+<title>🚗 لعبة السيارة</title>
+<style>
+  :root{--bg:#eef1ff;--card:#fff;--ink:#1d2140;--mut:#6c7396;--p:#5b4bff;--p2:#8a5bff;--ok:#18b878;--ok-s:#dcf6ec;--bad:#ef4a5b;--bad-s:#fde6e9;--warn:#ffb020;--warn-s:#fff3d6;--sun:#ffd23f;--line:#e0e5fb;--sh:0 8px 26px rgba(70,60,160,.12)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:16px}
+  .hide{display:none!important}
+  .hud{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:10px 16px 12px;box-shadow:0 6px 20px rgba(60,40,160,.3)}
+  .hud-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .hud h1{margin:0;font-size:20px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.18);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700}
+  .chip i{width:10px;height:10px;border-radius:50%;background:#c9c4ff}
+  .chip.ok i{background:#52f5b0;box-shadow:0 0 0 4px rgba(82,245,176,.3)}
+  .chip.bad i{background:#ff8a96}
+  .xp{display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:800;font-size:13px}
+  .xpbar{flex:1;height:14px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+  .xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe36b,#ffb020);border-radius:99px;transition:width .5s}
+  .path{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:900px;margin:14px auto 0;padding:0 14px}
+  .lv{border:3px solid transparent;background:#fff;border-radius:18px;padding:10px 4px;cursor:pointer;font:inherit;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;transition:.15s;color:var(--ink)}
+  .lv b{font-size:28px;line-height:1.1}
+  .lv span{font-size:13px;font-weight:800}
+  .lv .st{position:absolute;top:4px;inset-inline-end:8px;font-size:15px;font-style:normal;color:#c9cdea}
+  .lv.done .st{color:#ffb020}
+  .lv.on{border-color:var(--p);transform:translateY(-3px)}
+  .lv:hover{transform:translateY(-2px)}
+  main{max-width:900px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--sh);margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:21px}
+  .hint{font-size:14px;color:var(--mut);line-height:1.8}
+  .center{text-align:center}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:10px 0}
+  button.big{border:0;color:#fff;background:linear-gradient(135deg,var(--p),var(--p2));font:inherit;font-weight:900;font-size:19px;padding:15px 22px;border-radius:18px;cursor:pointer;box-shadow:0 8px 20px rgba(91,75,255,.35);transition:.12s;width:100%}
+  button.big:active{transform:scale(.97)}
+  button.big.go{background:linear-gradient(135deg,#18b878,#3bd99a);box-shadow:0 8px 20px rgba(24,184,120,.35)}
+  button.big.stop{background:linear-gradient(135deg,#ef4a5b,#ff7a6b);box-shadow:0 8px 20px rgba(239,74,91,.35)}
+  button.big.sun{background:linear-gradient(135deg,#ffb020,#ffd23f);color:#5b3a00;box-shadow:0 8px 20px rgba(255,176,32,.4)}
+  button.sm{border:0;background:#edeaff;color:var(--p);font:inherit;font-weight:800;padding:10px 14px;border-radius:13px;cursor:pointer}
+  button.sm:active{transform:scale(.96)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  details{margin-top:12px;background:#f6f7ff;border-radius:14px;padding:10px 14px}
+  summary{cursor:pointer;font-weight:800;color:var(--p)}
+  select,input[type=text]{background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:9px 11px;font:inherit}
+  label.ck{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0;cursor:pointer}
+  .msg{margin-top:10px;padding:12px 14px;border-radius:14px;font-size:15px;line-height:1.8;background:#f2f3ff}
+  .msg:empty{display:none}
+  .msg.ok{background:var(--ok-s);color:#0b6e4a}.msg.bad{background:var(--bad-s);color:#a3202c}.msg.warn{background:var(--warn-s);color:#8a5a00}
+  .steps{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+  .stp{display:flex;gap:12px;align-items:flex-start}
+  .stp i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--p);color:#fff;font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center}
+  pre.code{direction:ltr;text-align:left;background:#f6f7ff;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;font-size:12px;line-height:1.5;max-height:380px;margin:10px 0}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:start}
+  .pinsin{font-size:32px;text-align:center;letter-spacing:10px;font-weight:900;width:100%;direction:ltr;margin-top:8px}
+  .mascot{font-size:78px;text-align:center;line-height:1.1;margin:6px 0}
+  .mascot.sleep{filter:grayscale(.8);opacity:.7}
+  .mascot.awake{animation:bounce 1.2s infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .big-st{font-size:19px;font-weight:900;text-align:center}
+  .stars3{font-size:34px;text-align:center;margin:8px 0;letter-spacing:6px}
+  .dots{display:flex;justify-content:center;gap:10px;margin:6px 0 12px}
+  .dot{width:40px;height:40px;border-radius:50%;background:#e8eaff;color:var(--mut);font-weight:900;display:flex;align-items:center;justify-content:center}
+  .dot.cur{background:var(--p);color:#fff;box-shadow:0 0 0 5px rgba(91,75,255,.2)}
+  .dot.ok{background:var(--ok);color:#fff}
+  .wzq{font-size:18px;font-weight:900;text-align:center;margin:10px 0}
+  .bigok{font-size:26px;font-weight:900;text-align:center;color:var(--ok);margin:14px 0}
+  .dirb{border:0;border-radius:18px;padding:18px 26px;font:inherit;font-size:21px;font-weight:900;cursor:pointer;background:var(--p);color:#fff;margin:6px}
+  .carpic{display:block;margin:6px auto;width:min(260px,80%);height:auto}
+  .carpic .wheel rect{fill:#2b303b;cursor:pointer;transition:.15s}
+  .carpic .wheel:hover rect{fill:var(--p);transform-box:fill-box;transform-origin:center;transform:scale(1.12)}
+  .carpic .cl{font-size:13px;font-weight:800;fill:#6c7396}
+  .modes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+  @media(max-width:560px){.modes{grid-template-columns:repeat(3,1fr)}}
+  .modes button{border:3px solid transparent;background:#f2f3ff;border-radius:16px;padding:10px 2px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink)}
+  .modes button b{font-size:30px;line-height:1.1}
+  .modes button.on{background:#fff;border-color:var(--p);box-shadow:var(--sh)}
+  .stage{position:relative;width:100%;aspect-ratio:4/3;background:linear-gradient(135deg,#dfe4ff,#eef1ff);border-radius:18px;overflow:hidden;margin:10px 0}
+  .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .stage.flip video,.stage.flip canvas{transform:scaleX(-1)}
+  .stage .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-weight:700;text-align:center;padding:20px}
+  .badge{position:absolute;top:10px;inset-inline-start:10px;background:rgba(255,255,255,.94);padding:5px 12px;border-radius:99px;font-size:13px;font-weight:800;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .badge.ok{color:var(--ok)}.badge.bad{color:var(--bad)}.badge.warn{color:#b97800}.badge.info{color:var(--p)}
+  .cmd{position:absolute;bottom:10px;inset-inline-end:10px;background:rgba(255,255,255,.95);padding:2px 16px;border-radius:14px;font-size:32px;font-weight:900;z-index:3;direction:ltr;color:var(--p)}
+  .speeds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  .speeds button{border:3px solid transparent;background:#f2f3ff;border-radius:16px;padding:10px;font:inherit;font-weight:900;font-size:26px;cursor:pointer;display:flex;flex-direction:column;align-items:center;color:var(--ink)}
+  .speeds button small{font-size:13px;font-weight:800}
+  .speeds button.on{background:#fff;border-color:var(--warn);box-shadow:var(--sh)}
+  .spbar{height:12px;border-radius:99px;background:#e8eaff;overflow:hidden;margin:6px 0}
+  .spbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--warn),var(--bad));transition:width .15s}
+  .zone{position:relative;width:190px;height:190px;margin:6px auto;border:3px solid var(--line);border-radius:50%;background:#f6f7ff;touch-action:none;direction:ltr;cursor:grab}
+  .zone::before,.zone::after{content:"";position:absolute;background:var(--line)}
+  .zone::before{left:50%;top:0;bottom:0;width:2px}.zone::after{top:50%;left:0;right:0;height:2px}
+  .jdot{position:absolute;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));box-shadow:0 4px 14px rgba(91,75,255,.5);left:50%;top:50%;transform:translate(-50%,-50%);transition:left .05s,top .05s;z-index:2}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;direction:ltr;max-width:230px;margin:10px auto}
+  .pad button{aspect-ratio:1;background:#f2f3ff;color:var(--ink);border:0;border-radius:16px;font-size:26px;cursor:pointer;touch-action:none}
+  .pad button:active,.pad button.hot{background:var(--p);color:#fff}
+  #log{direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#4a566e;height:200px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;white-space:pre-wrap}
+  .alertbar{position:sticky;top:96px;z-index:25;margin-bottom:12px;padding:12px 16px;border-radius:16px;font-weight:900;background:var(--warn-s);color:#8a5a00;border:2px solid var(--warn)}
+  #toasts{position:fixed;bottom:16px;inset-inline:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:60;pointer-events:none}
+  .toast{max-width:92vw;background:#1d2140;color:#fff;padding:12px 20px;border-radius:16px;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  .toast.bad{background:#c8333f}.toast.warn{background:#b97800}.toast.ok{background:#12875a}
+  .cf{position:fixed;top:-50px;z-index:99;pointer-events:none;animation:fall 2.6s linear forwards}
+  @keyframes fall{to{transform:translateY(115vh) rotate(420deg)}}
+  .picks{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center;direction:ltr;vertical-align:middle}
+  .picks label{display:inline-flex;flex-direction:column;align-items:center;font-size:11px;font-weight:800}
+  .picks select{max-width:190px;padding:6px}
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="hud-top">
+    <h1>🚗 لعبة السيارة</h1>
+    <div class="chips">
+      <span class="chip" id="chipConn"><i></i><b>السيارة نائمة</b></span>
+      <span class="chip" id="chipArm"><i></i><b>متوقفة</b></span>
+    </div>
+  </div>
+  <div class="xp"><span id="lvlTxt">المستوى 1</span><div class="xpbar"><i id="xpFill"></i></div><span id="xpTxt">0/4 ⭐</span></div>
+</div>
+
+<nav class="path">
+  <button class="lv on" data-l="1"><b>🧠</b><span>الدماغ</span><i class="st" id="st1">☆</i></button>
+  <button class="lv" data-l="2"><b>🔌</b><span>الاتصال</span><i class="st" id="st2">☆</i></button>
+  <button class="lv" data-l="3"><b>🔁</b><span>الترتيب</span><i class="st" id="st3">☆</i></button>
+  <button class="lv" data-l="4"><b>🏁</b><span>القيادة</span><i class="st" id="st4">☆</i></button>
+</nav>
+
+<main>
+
+<section id="L1" class="lvl">
+  <div class="card">
+    <h2>🧠 المرحلة الأولى: جهّز دماغ السيارة</h2>
+    <div class="hint">تُنجَز هذه المرحلة <b>مرة واحدة فقط</b>. اكتب أرقام الأرجل الأربعة التي وصلتَ بها أسلاك المشغّل، من IN1 إلى IN4 (من 0 إلى 13، أو A0 إلى A5)، وسأتولى تجهيز كل ما عدا ذلك تلقائيًا.</div>
+    <input type="text" id="pins" data-p class="pinsin" value="6 7 8 9" placeholder="6 7 8 9" autocomplete="off">
+    <div class="msg" id="pinsMsg"></div>
+    <div class="row"><label class="hint">كم عدد مشغّلات المحركات لديك؟ <select id="ndrv" data-p><option value="1">1</option><option value="2">2</option></select></label></div>
+    <div id="drv2Box">
+      <div class="hint" style="margin-top:14px">☝️ هذه أرجل <b>المشغّل الأول</b>. والآن اكتب أرجل <b>المشغّل الثاني</b> (IN1 إلى IN4) — يتصل بكل مشغّل محرّكان (يمين ويسار).</div>
+      <input type="text" id="pins2" data-p class="pinsin" style="font-size:26px" value="A2 A3 A4 A5" placeholder="فارغ = نفس أرجل الأول" autocomplete="off">
+      <div class="hint">ℹ️ إذا تركتَ خانة المشغّل الثاني <b>فارغة</b> فسيكون على <b>نفس أرجل المشغّل الأول</b> (توصيل على التوازي).</div>
+      <div class="msg" id="drvNote"></div>
+      <div class="msg" id="drvMsg"></div>
+      <div class="hint">إن دار محرّك المشغّل الثاني بعكس الاتجاه المطلوب، بدّل بين IN1 وIN2 (أو بين IN3 وIN4) في الخانة أعلاه. وفي المرحلة الثالثة يتعلّم التطبيق الاتجاهات تلقائيًا للمشغّلين معًا.</div>
+    </div>
+    <div class="hint" style="margin-top:14px">منفذا البلوتوث في الأردوينو. إن لم تغيّرهما يبقيان على الوضع الافتراضي: <b>RX = 0</b> و<b>TX = 1</b>.</div>
+    <div class="row">
+      <label class="hint">RX (يُوصَل بـ TXD البلوتوث) <input type="hidden" id="btrx" data-p value="0"><span class="picks" data-pick="btrx"></span></label>
+      <label class="hint">TX (يُوصَل بـ RXD البلوتوث) <input type="hidden" id="bttx" data-p value="1"><span class="picks" data-pick="bttx"></span></label>
+    </div>
+    <div class="hint" id="btNote"></div>
+  </div>
+  <div class="card">
+    <h2>📏 حساسات المسافة والمنبّه الصوتي</h2>
+    <div class="row"><label class="hint">كم عدد الحساسات لديك؟ <select id="scount" data-p><option value="0">لا يوجد</option><option value="1">1</option><option value="2">2 (الأمام والخلف)</option><option value="4">4 (كل الجهات)</option></select></label>
+      <select id="sone" data-p><option value="1">الحساس في الخلف</option><option value="0">الحساس في الأمام</option></select></div>
+      <div class="row sns" id="sns0"><b style="min-width:52px">الأمام</b><label class="hint">Trig <input type="hidden" id="trig0" data-p value="2"><span class="picks" data-pick="trig0"></span></label><label class="hint">Echo <input type="hidden" id="echo0" data-p value="3"><span class="picks" data-pick="echo0"></span></label></div>
+      <div class="row sns" id="sns1"><b style="min-width:52px">الخلف</b><label class="hint">Trig <input type="hidden" id="trig1" data-p value="4"><span class="picks" data-pick="trig1"></span></label><label class="hint">Echo <input type="hidden" id="echo1" data-p value="5"><span class="picks" data-pick="echo1"></span></label></div>
+      <div class="row sns" id="sns2"><b style="min-width:52px">اليسار</b><label class="hint">Trig <input type="hidden" id="trig2" data-p value="10"><span class="picks" data-pick="trig2"></span></label><label class="hint">Echo <input type="hidden" id="echo2" data-p value="11"><span class="picks" data-pick="echo2"></span></label></div>
+      <div class="row sns" id="sns3"><b style="min-width:52px">اليمين</b><label class="hint">Trig <input type="hidden" id="trig3" data-p value="12"><span class="picks" data-pick="trig3"></span></label><label class="hint">Echo <input type="hidden" id="echo3" data-p value="14"><span class="picks" data-pick="echo3"></span></label></div>
+    <div id="sensOpts">
+      <div class="row"><label class="hint">مسافة التنبيه (سم) <input type="text" id="limit" data-p value="30" style="width:60px;text-align:center;direction:ltr"></label>
+        <label class="hint">هل لديك منبّه صوتي (زمور)؟ <select id="hasBuzz" data-p><option value="0">لا</option><option value="1">نعم</option></select></label></div>
+      <div class="row" id="buzzRow"><label class="hint">رِجْل المنبّه الصوتي <input type="hidden" id="buzz" data-p value="15"><span class="picks" data-pick="buzz"></span></label></div>
+    </div>
+    <div class="msg" id="snsMsg"></div>
+    <div class="hint">المنفذ المحجوز يظهر باهتًا ولا يمكن اختياره. بعد أي تغيير هنا ارفع الكود من جديد.</div>
+  </div>
+  <div class="card">
+    <h2>🗺️ مخطط التوصيل</h2>
+    <div class="hint">يتغيّر المخطط تلقائيًا مع اختياراتك: الأردوينو، المشغّلان، المحركات، البلوتوث، وكذلك الحساسات والمنبّه إن وُجدت.</div>
+    <div id="diagram" style="overflow-x:auto;margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <div class="steps">
+      <div class="stp"><i>1</i><div>اضغط الزر الآتي لنسخ الكود 👇</div></div>
+    </div>
+    <button class="big sun" id="btnCopy">📋 انسخ كود السيارة</button>
+    <div class="steps">
+      <div class="stp"><i>2</i><div>افتح برنامج <b>أردوينو</b> (Arduino IDE)، وامسح كل ما فيه، ثم الصق الكود (Ctrl+V).</div></div>
+      <div class="stp"><i>3</i><div>افصل سلكَي البلوتوث مؤقتًا عن الرجلين <b id="btPinsTxt">D0 وD1</b>، واضغط زر <b>الرفع ➡</b>، ثم أعد السلكين إلى مكانهما.</div></div>
+    </div>
+    <div class="row"><button class="sm" id="btnDl">⬇ نزّل الكود كملف</button></div>
+    <div class="msg" id="brainSt">اتصل بالسيارة (المرحلة الثانية) وسنتحقق تلقائيًا من سلامة الكود ✅</div>
+    <details><summary>👀 عرض الكود</summary><pre class="code" id="inoCode"></pre></details>
+    <details><summary>🔧 كيف أوصل الأسلاك؟</summary>
+      <div id="wiring" style="margin-top:8px"></div>
+      <div class="hint">اترك القطع الصغيرة (الجمبر) مركّبة على المشغّل كما هي، فلا حاجة إلى معرفة شيء عن ENA وENB.</div>
+    </details>
+  </div>
+  <button class="big" data-go="2">المرحلة التالية ➡</button>
+</section>
+
+<section id="L2" class="lvl hide">
+  <div class="card">
+    <h2>🔌 المرحلة الثانية: أيقِظ السيارة</h2>
+    <div class="mascot sleep" id="mascot">🚗</div>
+    <div class="big-st" id="bigSt">السيارة نائمة 😴</div>
+    <div class="hint center" id="connInfo" style="margin:8px 0">في المرة الأولى فقط: من إعدادات البلوتوث في الحاسوب اقرن الجهاز <b>HC-05</b> (كلمة السر 1234)، ثم اضغط الزر.</div>
+    <button class="big" id="btnConn">🔌 أيقِظ السيارة</button>
+    <div class="hint center" style="margin-top:8px">بعد المرة الأولى يتصل التطبيق تلقائيًا، وإذا انقطع الاتصال أعاده من تلقاء نفسه 🔁</div>
+  </div>
+  <div class="card">
+    <h2>📶 لعبة قوة الإشارة</h2>
+    <div class="hint">اضغط الزر وانظر كم نجمة تحصل عليها إشارة السيارة.</div>
+    <div class="stars3" id="sigStars">☆☆☆</div>
+    <div class="row"><button class="sm" id="btnSig">📶 اختبر الإشارة</button></div>
+    <div class="msg" id="sigMsg"></div>
+    <details><summary>😕 هل ينقطع الاتصال كثيرًا؟</summary>
+      <div class="hint" style="margin-top:6px">
+        • لا تستخدم بطارية 9V المربعة؛ استخدم بطاريتَي 18650 (7.4V) أو 6 بطاريات AA.<br>
+        • ركّب مكثفًا سعته 100µF بين طرفَي VCC وGND في وحدة البلوتوث؛ فهو يمنع الانقطاع عند عمل المحركات.<br>
+        • ضع مكثفًا خزفيًا 0.1µF على طرفَي كل محرك لتقليل التشويش.<br>
+        • تأكد من أن البطارية مشحونة، ومن أن أرضي (GND) الأردوينو والمشغّل متصلان معًا.<br>
+        • قرّب الحاسوب من السيارة.<br>
+        • إذا ظهر لك منفذان من نوع COM فجرّب الآخر.<br>
+        • افتح «🪲 السجل» في المرحلة الرابعة: إن ظهرت فيه عبارة «أعاد التشغيل» فالمشكلة في الطاقة وليست في الإشارة.
+      </div>
+    </details>
+    <details><summary>⚙️ طريقة الاتصال (للمتقدمين)</summary>
+      <div class="row">
+        <select id="ttype" data-p>
+          <option value="com">بلوتوث HC-05/06 — منفذ COM</option>
+          <option value="rfcomm">بلوتوث HC-05/06 — اتصال مباشر (Chrome 117+)</option>
+          <option value="ble">بلوتوث منخفض الطاقة BLE — HM-10</option>
+        </select>
+        <select id="baud" data-p><option>9600</option><option>38400</option><option>115200</option></select>
+      </div>
+    </details>
+  </div>
+  <button class="big" data-go="3">المرحلة التالية ➡</button>
+</section>
+
+<section id="L3" class="lvl hide">
+  <div class="card">
+    <h2>🎓 علّم التطبيق الاتجاهات</h2>
+    <div class="hint">اضغط كل «تجربة»، ثم اختر ما فعلته السيارة فعلًا. لا حاجة إلى رفع أي كود.</div>
+    <div id="learn"></div>
+    <div class="msg" id="learnMsg"></div>
+    <div class="row"><button class="sm" id="learnReset">↺ امسح ما تعلّمه</button></div>
+  </div>
+  <div class="card">
+    <h2>🔁 المرحلة الثالثة: ترتيب أسلاك المشغّل</h2>
+    <div class="hint">ارفع السيارة عن الأرض، ثم اضغط «اختبر الأمام». إذا دارت العجلات للخلف، اختر الترتيب الآخر. احتمالان فقط، ولا حاجة إلى إعادة رفع الكود.</div>
+    <div class="row">
+      <button class="dirb" data-order="0">➡️ كما أدخلتَها</button>
+      <button class="dirb" data-order="1">🔄 بترتيب معكوس</button>
+    </div>
+    <div class="msg" id="ordMsg"></div>
+    <div class="row">
+      <button class="sm" data-try="F">⬆️ اختبر الأمام</button>
+      <button class="sm" id="btnMotor">🔧 اختبار: أمام / خلف / يسار / يمين</button>
+    </div>
+    <div class="hint center" id="btMotorMsg"></div>
+    <div class="hint">• للأمام صحيح لكن اليمين واليسار معكوسان؟ بدّل سلكَي المحركين على المشغّل بين OUT1/OUT2 وOUT3/OUT4.<br>• جهة واحدة فقط تدور عكس الأخرى؟ اقلب سلكَي محرك تلك الجهة.</div>
+  </div>
+  <button class="big" data-go="4">المرحلة التالية ➡</button>
+</section>
+
+<section id="L4" class="lvl hide">
+  <div id="alertBar" class="alertbar hide"></div>
+  <div class="card">
+    <h2>🏁 المرحلة الرابعة: هيّا نقود!</h2>
+    <div class="modes" id="modes">
+      <button data-m="head" class="on"><b>🙂</b>رأسك</button>
+      <button data-m="hand"><b>✋</b>يدك</button>
+      <button data-m="color"><b>🎯</b>جسم ملوّن</button>
+      <button data-m="voice"><b>🎤</b>صوتك</button>
+      <button data-m="off"><b>🎮</b>يدوي</button>
+    </div>
+    <div class="hint center" id="modeHint"></div>
+
+    <div class="stage flip" id="stage">
+      <video id="vid" playsinline muted></video>
+      <canvas id="cv"></canvas>
+      <div class="ph" id="ph">📷 الكاميرا مطفأة — اضغط «شغّل الكاميرا»</div>
+      <div class="badge info" id="status">جاهز</div>
+      <div class="cmd" id="cmdBig">■</div>
+    </div>
+    <div class="row">
+      <button class="sm" id="btnCam">📷 شغّل الكاميرا</button>
+      <button class="sm" id="btnCal" disabled>🎯 هذا هو الوسط</button>
+    </div>
+
+    <div class="row"><button class="sm" id="btnSmart"></button></div>
+    <div class="hint center" id="distTxt" dir="rtl"></div>
+    <button class="big go" id="btnArm">🏁 هيّا! ابدأ القيادة</button>
+
+    <div class="speeds" id="speeds">
+      <button data-s="0">🐢<small>بطيئة</small></button>
+      <button data-s="1" class="on">🚗<small>عادية</small></button>
+      <button data-s="2">🚀<small>سريعة</small></button>
+    </div>
+    <div class="spbar"><i id="spBar"></i></div>
+
+    <details><summary>🔧 هل هناك ما لا يعمل كما ينبغي؟</summary>
+      <label class="ck"><input type="checkbox" id="invX" data-p> اتجاها اليمين واليسار معكوسان</label>
+      <label class="ck"><input type="checkbox" id="invY" data-p> اتجاها الأمام والخلف معكوسان</label>
+      <div class="row" style="justify-content:flex-start">
+        <select id="headAxis" data-p><option value="turn">الرأس: اليمين واليسار بالالتفات</option><option value="tilt">الرأس: اليمين واليسار بإمالة الرأس (نحو الكتف)</option></select>
+        <select id="camSel" data-p><option value="user">الكاميرا الأمامية</option><option value="environment">الكاميرا الخلفية</option></select>
+        <select id="vlang" data-p><option value="ar-LB">الصوت: عربية (لبنان)</option><option value="ar-SA">عربية (السعودية)</option><option value="ar-EG">عربية (مصر)</option><option value="en-US">English</option></select>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>🕹 عصا التحكم والاتجاهات</h2>
+    <div class="zone" id="zone"><div class="jdot" id="dot"></div></div>
+    <div class="pad" id="pad">
+      <button data-c="G">↖</button><button data-c="F">↑</button><button data-c="I">↗</button>
+      <button data-c="L">←</button><button data-c="S">■</button><button data-c="R">→</button>
+      <button data-c="H">↙</button><button data-c="B">↓</button><button data-c="J">↘</button>
+    </div>
+    <div class="hint center">أو استخدم الأسهم / مفاتيح WASD · <b>مفتاح المسافة أو Esc = توقف فوري</b></div>
+  </div>
+
+  <details><summary>🪲 السجل (لتشخيص المشكلات)</summary>
+    <div class="row"><button class="sm" id="btnLogCopy">📋 انسخ السجل</button><button class="sm" id="btnLogClear">🗑 امسح السجل</button></div>
+    <div id="log"></div>
+  </details>
+</section>
+
+</main>
+<div id="toasts"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// ثوابت اللعبة: إصدار الكود، السقف الآمن للسرعة، مستويات السرعة، الحساسية، منطقة التوقف، تسامح اللون
+const CODE_VER=6, CAP=85, SPEEDS=[35,60,85], GAIN=1.2, SMOOTH=0.4, DZ=0.3, TOL=30;
+
+/* ===================== التخزين ===================== */
+const LS="carctl.v3"; let saved=null;
+try{ saved=JSON.parse(localStorage.getItem(LS)||"null"); }catch{}
+if(!saved||typeof saved!=="object"){
+  saved={};
+  try{ const o=JSON.parse(localStorage.getItem("carctl.v2")||"{}");
+    if(o["g-pins4"]) saved.pins=o["g-pins4"]; if(o.cal) saved.cal=o.cal; if(o.lastPortInfo) saved.lastPortInfo=o.lastPortInfo;
+    if(o.wantConn) saved.wantConn=o.wantConn; if(o.ttype) saved.ttype=o.ttype; }catch{}
+}
+function persist(){ try{localStorage.setItem(LS,JSON.stringify(saved))}catch{} }
+document.querySelectorAll("[data-p]").forEach(el=>{
+  const k=el.id;
+  if(k in saved){ if(el.type==="checkbox") el.checked=!!saved[k]; else el.value=saved[k]; }
+  const h=()=>{ saved[k]=el.type==="checkbox"?el.checked:el.value; persist(); };
+  el.addEventListener("input",h); el.addEventListener("change",h);
+});
+
+/* ===================== أدوات مساعدة ===================== */
+const logEl=$("log");
+// السجل مع توقيت لكل سطر، لربط الانقطاع بلحظة تحريك المحركات
+function log(m){
+  logEl.textContent+=new Date().toLocaleTimeString("en-GB")+" "+m+"\n";
+  if(logEl.textContent.length>8000) logEl.textContent=logEl.textContent.slice(-5000);
+  logEl.scrollTop=logEl.scrollHeight;
+}
+// نسخ السجل (مع سطر معلومات الإعدادات) ومسحه
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }catch{}
+  try{ const a=document.createElement("textarea"); a.value=t; a.style.position="fixed"; a.style.opacity="0"; document.body.appendChild(a); a.select();
+    const ok=document.execCommand("copy"); a.remove(); return ok; }catch{ return false; }
+}
+$("btnLogCopy").onclick=async()=>{
+  const c=cfg(), head="# "+$("ttype").value+" | baud "+c.baud+" | RX "+c.rx+" TX "+c.tx+(c.hw?" (Serial)":" (SoftwareSerial)")+" | v"+CODE_VER+" | rx bytes "+rxBytes+"\n";
+  const t=logEl.textContent.trim()?head+logEl.textContent:head+"(السجل فارغ)";
+  const b=$("btnLogCopy"); b.textContent=(await copyText(t))?"✅ تم النسخ — الصقه في المحادثة":"❌ تعذّر النسخ: حدّد النص يدويًا";
+  setTimeout(()=>b.textContent="📋 انسخ السجل",3000);
+};
+$("btnLogClear").onclick=()=>{ logEl.textContent=""; };
+function notify(msg,kind){
+  const box=$("toasts"), t=document.createElement("div"); t.className="toast "+(kind||""); t.textContent=msg; box.appendChild(t);
+  log(msg); setTimeout(()=>t.remove(),4800); while(box.children.length>3) box.firstChild.remove();
+}
+let audioCtx=null;
+function beep(f){ try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.frequency.value=f||440; g.gain.value=.07; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+.16); }catch{} }
+function celebrate(){
+  const em=["🎉","⭐","✨","🏆","🚗","🎈"];
+  for(let i=0;i<28;i++){ const s=document.createElement("span"); s.className="cf"; s.textContent=em[i%em.length];
+    s.style.left=Math.random()*96+"vw"; s.style.animationDelay=Math.random()*.7+"s"; s.style.fontSize=(18+Math.random()*24)+"px";
+    document.body.appendChild(s); setTimeout(()=>s.remove(),3600); }
+  beep(660); setTimeout(()=>beep(880),140);
+}
+function showAlert(msg){ const b=$("alertBar"); b.textContent=msg; b.classList.remove("hide"); clearTimeout(showAlert.t); showAlert.t=setTimeout(()=>b.classList.add("hide"),5000); }
+
+/* ===================== تقدّم اللعبة ===================== */
+const KEYS4=["code","conn","cal","drive"];
+saved.done=saved.done||{};
+function hud(){
+  const n=KEYS4.filter(k=>saved.done[k]).length;
+  KEYS4.forEach((k,i)=>{ $("st"+(i+1)).textContent=saved.done[k]?"⭐":"☆"; document.querySelector('.lv[data-l="'+(i+1)+'"]').classList.toggle("done",!!saved.done[k]); });
+  $("lvlTxt").textContent="المستوى "+(n+1); $("xpFill").style.width=(n/4*100)+"%"; $("xpTxt").textContent=n+"/4 ⭐";
+}
+function mark(k,msg){
+  if(saved.done[k]) return; saved.done[k]=true; persist(); hud(); celebrate(); notify("⭐ "+(msg||"أحسنت!"),"ok");
+}
+function showLevel(n){
+  document.querySelectorAll(".lvl").forEach(s=>s.classList.toggle("hide",s.id!=="L"+n));
+  document.querySelectorAll(".lv").forEach(b=>b.classList.toggle("on",b.dataset.l==""+n));
+  scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".lv").forEach(b=>b.onclick=()=>showLevel(b.dataset.l));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showLevel(b.dataset.go));
+
+/* ===================== الحساسات ===================== */
+function parsePins(t){ return (t.toUpperCase().match(/A[0-5]|\d+/g)||[]).map(x=>x[0]==="A"?14+ +x.slice(1):+x); }
+function raw2(){ return $("ndrv").value==="2"?parsePins($("pins2").value):[]; }
+function drv2(){ const r=raw2(), c=cfg(); return (r.length===4&&r.join()!==[c.in1,c.in2,c.in3,c.in4].join())?r:null; }
+const SIDES=["الأمام","الخلف","اليسار","اليمين"];
+function pinNum(id){ const v=$(id).value.trim().toUpperCase(), a=v.match(/^A([0-5])$/), m=v.match(/\d+/); return a?14+ +a[1]:m?+m[0]:-1; }
+function sensors(){
+  const n=+$("scount").value, on=n===4?[0,1,2,3]:n===2?[0,1]:n===1?[+$("sone").value]:[];
+  return [0,1,2,3].map(i=>on.includes(i)?{t:pinNum("trig"+i),e:pinNum("echo"+i)}:{t:-1,e:-1});
+}
+function buzzPin(){ return (+$("scount").value>0&&$("hasBuzz").value==="1")?pinNum("buzz"):-1; }
+function limitCm(){ const v=parseInt($("limit").value); return Math.min(80,Math.max(10,v||30)); }
+function sensSig(){ return sensors().map(x=>x.t+"."+x.e).join("_")+"_"+buzzPin()+"_"+limitCm(); }
+function checkSensors(){
+  const c=cfg(), sn=sensors(), bad=[], used=new Map([[c.in1,"المحركات"],[c.in2,"المحركات"],[c.in3,"المحركات"],[c.in4,"المحركات"],[c.rx,"البلوتوث"],[c.tx,"البلوتوث"]]);
+  const take=(p,who)=>{ if(p<2||p>19) bad.push(who+": رقم الرجل غير صالح."); else if(used.has(p)) bad.push(who+": الرجل "+pinName(p)+" مستعملة لـ"+used.get(p)+"."); else used.set(p,who); };
+  const r2=raw2(), bad2=[], d2=drv2();
+  if(r2.length&&r2.length!==4) bad2.push("اكتب أربعة أرقام للمشغّل الثاني (أو اتركها فارغة للتوصيل على التوازي).");
+  if(d2){ if(new Set(d2).size<4) bad2.push("يوجد رقم مكرر في أرجل المشغّل الثاني.");
+    d2.forEach(p=>{ if(p<0||p>19||used.has(p)) bad2.push("الرجل "+pinName(p)+" غير صالحة أو مستعملة."); else used.set(p,"المشغّل الثاني"); }); }
+  const dn=$("drvNote"); dn.className="msg "+(d2?"ok":"warn");
+  dn.innerHTML=($("ndrv").value!=="2"||bad2.length)?"":d2?"✅ ممتاز! لكل مشغّل أرجل مستقلة: تحكّم أدق، وتشخيص أسهل وأسرع للأعطال، وحِمل أخفّ على الأرجل وعلى السيارة.":"💡 الأفضل أن تكون أرجل المشغّل الثاني <b>مختلفة</b> عن الأول (مثل A2 A3 A4 A5): يصبح التحكّم أسهل وأسرع وأفضل للسيارة. التوصيل على نفس الأرجل يعمل، لكن كل رجل تحمل ضعف الحِمل.";
+  $("drv2Box").classList.toggle("hide",$("ndrv").value!=="2");
+  $("drvMsg").className="msg bad"; $("drvMsg").innerHTML=bad2.map(x=>"❌ "+x).join("<br>");
+  sn.forEach((x,i)=>{ const on=x.t!==-1||x.e!==-1; $("sns"+i).classList.toggle("hide",!on); if(on){ take(x.t,"Trig "+SIDES[i]); take(x.e,"Echo "+SIDES[i]); } });
+  $("sone").classList.toggle("hide",$("scount").value!=="1");
+  $("sensOpts").classList.toggle("hide",$("scount").value==="0"); $("buzzRow").classList.toggle("hide",$("hasBuzz").value!=="1");
+  if(buzzPin()!==-1) take(buzzPin(),"المنبّه الصوتي");
+  const m=$("snsMsg"); m.className="msg bad"; m.innerHTML=bad.map(x=>"❌ "+x).join("<br>");
+  return !bad.length;
+}
+function moveDigits(){ const m=cmdMap()||{F:"F",B:"B",L:"L",R:"R"}; return ["F","B","L","R"].map(k=>"FBLR".indexOf(m[k])+1).join(""); }
+function moveChars(){ return [...moveDigits()].map(d=>"'"+"FBLR"[d-1]+"'").join(", "); }
+function renderSmart(){ $("btnSmart").textContent=saved.smart===0?"🧠 الوضع الذكي: متوقف (اضغط للتفعيل)":"🧠 الوضع الذكي: مُفعَّل (اضغط للإيقاف)"; }
+function setSmart(v){ saved.smart=v?1:0; persist(); renderSmart(); send("Y"+saved.smart+"\n",true); }
+$("btnSmart").onclick=()=>setSmart(saved.smart===0);
+["ndrv","pins2","scount","sone","hasBuzz","buzz","limit",...[0,1,2,3].flatMap(i=>["trig"+i,"echo"+i])].forEach(id=>["input","change"].forEach(ev=>$(id).addEventListener(ev,()=>{ checkSensors(); renderIno(); })));
+["pins","btrx","bttx"].forEach(id=>$(id).addEventListener("input",checkSensors));
+
+/* ===================== قوائم اختيار الأرجل ===================== */
+const PICKS=["pins","btrx","bttx","pins2",...[0,1,2,3].flatMap(i=>["trig"+i,"echo"+i]),"buzz"];
+const isGroup=id=>id==="pins"||id==="pins2";
+function typedPins(id){ if(id==="pins"){ const c=cfg(); return [c.in1,c.in2,c.in3,c.in4].map(String); } return raw2().map(String); }
+function pickVals(id){
+  if(isGroup(id)) return typedPins(id);
+  const t=($(id).value.toUpperCase().match(/A[0-5]|\d+|-/g)||[]).map(x=>x==="-"?"":x[0]==="A"?String(14+ +x.slice(1)):x);
+  return [t[0]||""];
+}
+function setVals(id,v){ $(id).value=v[0]; saved[id]=$(id).value; persist(); }
+function pickActive(id){
+  const m=id.match(/^(trig|echo)(\d)$/); if(m){ const n=$("scount").value, i=+m[2]; return n==="4"||(n==="2"&&i<2)||(n==="1"&&i===+$("sone").value); }
+  if(id==="buzz") return buzzPin()!==-1;
+  return true;
+}
+function pickWho(id,i){
+  const m=id.match(/^(trig|echo)(\d)$/); if(m) return (m[1]==="trig"?"Trig ":"Echo ")+SIDES[+m[2]];
+  return {pins:"المشغّل IN"+(i+1),pins2:"المشغّل الثاني IN"+(i+1),btrx:"البلوتوث RX",bttx:"البلوتوث TX",buzz:"المنبّه الصوتي"}[id];
+}
+function usedPins(){
+  const u=new Map();
+  PICKS.filter(pickActive).forEach(id=>pickVals(id).forEach((v,i)=>{ if(v!==""&&!u.has(v)) u.set(v,{id,i}); }));
+  return u;
+}
+// عند تفعيل حساس أو مشغّل ثانٍ على رِجْل مشغولة: ننقله تلقائيًا إلى رِجْل فارغة
+function fixClashes(){
+  const motor=new Set([...typedPins("pins"),...typedPins("pins2")]), taken=new Set(motor);
+  // المشغّل أولًا: إن أخذ المنفذ 0 أو 1 انتقل البلوتوث إلى رِجْلين أخريين
+  const usb=motor.has("0")||motor.has("1"), moved=[];
+  PICKS.filter(id=>!isGroup(id)&&pickActive(id)).forEach(id=>{
+    let x=pickVals(id)[0]; if(x==="") return;
+    const bt=id==="btrx"||id==="bttx";
+    if(taken.has(x)||(bt&&usb&&+x<2)){
+      const all=usedPins(); x="";
+      for(let q=2;q<=19;q++) if(!all.has(String(q))&&!taken.has(String(q))){ x=String(q); break; }
+      setVals(id,[x]); if(bt) moved.push((id==="btrx"?"RX":"TX")+" → "+pinName(+x));
+    }
+    if(x!=="") taken.add(x);
+  });
+  if(moved.length) notify("انتقل البلوتوث إلى رِجْل أخرى، فانقل سلكه: "+moved.join(" ، "),"warn");
+}
+function drawPicks(){
+  const used=usedPins();
+  PICKS.filter(id=>!isGroup(id)).forEach(id=>{
+    const box=document.querySelector('[data-pick="'+id+'"]'), v=pickVals(id), bt=id==="btrx"||id==="bttx";
+    box.innerHTML=v.map((cur,i)=>{
+      let o=id==="buzz"?'<option value="">لا يوجد</option>':"";
+      for(let q=0;q<=19;q++){
+        const k=String(q), u=used.get(k), mine=cur===k; let note="", off=false;
+        if(!mine&&u){ note=" — محجوز: "+pickWho(u.id,u.i); off=true; }
+        else if(!mine&&q<2&&!bt){ note=" — محجوز: منفذ USB"; off=true; }
+        o+='<option value="'+k+'"'+(mine?" selected":"")+(off?" disabled":"")+'>'+pinName(q)+note+'</option>';
+      }
+      return '<label><select data-i="'+i+'">'+o+'</select></label>';
+    }).join("");
+  });
+}
+function applyPicks(){ fixClashes(); drawPicks(); checkPins(); checkSensors(); renderIno(); }
+document.querySelectorAll("[data-pick]").forEach(box=>box.addEventListener("change",e=>{
+  const id=box.dataset.pick, v=pickVals(id), i=+e.target.dataset.i, nv=e.target.value;
+  v[i]=nv; setVals(id,v);
+  if(id==="btrx"||id==="bttx"){   // رجلا البلوتوث: إما 0 و1 معًا أو كلتاهما من 2 فما فوق
+    const o=id==="btrx"?"bttx":"btrx", x=+nv, y=+$(o).value;
+    if((x<2)!==(y<2)){
+      if(x<2){ setVals("btrx",["0"]); setVals("bttx",["1"]); notify("أعدتُ البلوتوث إلى الوضع الافتراضي RX=D0 وTX=D1.","warn"); }
+      else{ const all=usedPins(); let f=""; for(let q=2;q<=19;q++) if(!all.has(String(q))&&q!==x){ f=String(q); break; }
+        setVals(o,[f]); notify("غيّرتُ الرجل الثانية للبلوتوث تلقائيًا إلى "+pinName(+f)+" فانقل سلكها.","warn"); }
+    }
+  }
+  applyPicks();
+}));
+["ndrv","scount","sone","hasBuzz","pins","pins2"].forEach(id=>$(id).addEventListener("change",applyPicks));
+["pins","pins2"].forEach(id=>$(id).addEventListener("input",()=>{ drawPicks(); checkSensors(); }));
+
+/* ===================== الإعدادات وكود أردوينو ===================== */
+function pinName(n){ return n>=14?"A"+(n-14):"D"+n; }
+function cfg(){
+  const n=parsePins($("pins").value), d=[6,7,8,9], c={};
+  [1,2,3,4].forEach(i=>{ c["in"+i]=isNaN(n[i-1])?d[i-1]:n[i-1]; });
+  const pn=(id,d)=>{ const m=($(id).value||"").match(/\d+/); return m?+m[0]:d; };   // الفراغ = القيمة الافتراضية
+  c.baud=parseInt($("baud").value)||9600; c.rx=pn("btrx",0); c.tx=pn("bttx",1);
+  c.hw=(c.rx===0&&c.tx===1);   // الرجلان 0 و1 = UART العتادي (Serial)
+  return c;
+}
+function pinSig(c){ return [c.in1,c.in2,c.in3,c.in4,c.rx,c.tx,sensSig()].join("-")+(drv2()?"-"+drv2().join("."):""); }
+function genIno(c){
+return `/*
+  سيارة اللعبة — الإصدار ${CODE_VER}
+  انسخ الكود كاملًا وارفعه مرة واحدة (أردوينو UNO + مشغّل L298N + بلوتوث HC-05)
+  تُضبط السرعة والاتجاهات تلقائيًا من التطبيق
+*/
+${c.hw?`// البلوتوث على UART العتادي (الرجلان 0 و1): افصل سلكَي البلوتوث عند رفع الكود ثم أعدهما
+#define LINK Serial`:`#include <SoftwareSerial.h>
+SoftwareSerial bt(${c.rx}, ${c.tx});
+#define LINK bt`}
+
+const int pinIn[4] = {${c.in1}, ${c.in2}, ${c.in3}, ${c.in4}};
+bool reversed = ${orderRev()};              // الترتيب: false = مثل ما أدخلتَ الأرقام، true = بالعكس
+byte duty[4]     = {0, 0, 0, 0};
+byte lastDuty[4] = {255, 255, 255, 255};
+bool hw[4];                          // هل في الرجل تعديل عرض نبضة (PWM) فعلي؟ وإلا نحاكيه برمجيًا
+
+int driveSpeed = 60, turnSpeed = 50, speedCap = ${CAP};
+const int MIN_PWM = 70, MAX_PWM = 255, RAMP = 5;   // تسارع ناعم لتقليل سحب التيار المفاجئ
+const float ARC = 0.35;
+const unsigned long TIMEOUT_MS = 1000;   // مهلة توقف الأمان (التطبيق يرسل كل 250 مللي ثانية)
+
+int targetL = 0, targetR = 0, curL = 0, curR = 0;
+char lastDir = 'S';
+char pendKey = 0; int pendNum = 0;
+unsigned long lastCmd = 0, lastRamp = 0, lastHb = 0, lastRxMs = 0, lastOvf = 0;
+
+// ---------- الحساسات والمنبّه الصوتي (الترتيب: الأمام، الخلف، اليسار، اليمين) و -1 تعني غير موجود ----------
+const int TRIG[4] = {${sensors().map(x=>x.t).join(", ")}};
+const int ECHO[4] = {${sensors().map(x=>x.e).join(", ")}};
+const int BUZZ = ${buzzPin()};
+const int LIMIT = ${limitCm()};                    // مسافة التنبيه بالسنتيمتر
+const unsigned long MAX_ESCAPE = 1500;   // أقصى مدة ابتعاد تلقائي (مللي ثانية)
+char mv[4] = {${moveChars()}};      // الحرف الذي يحرّك السيارة فعليًا: أمام، خلف، يسار، يمين
+int dist[4] = {999, 999, 999, 999};
+byte nearCnt[4] = {0, 0, 0, 0};
+bool smartOn = true;
+long offsetMs = 0;                       // كم ابتعدت السيارة عن مكانها: موجب = للأمام
+unsigned long lastSense = 0, lastSmart = 0, clearSince = 0, lastDist = 0;
+byte senseIdx = 0;
+
+void readSensor(unsigned long now) {
+  if (now - lastSense < 40) return;
+  lastSense = now;
+  senseIdx = (senseIdx + 1) % 4;
+  byte i = senseIdx;
+  if (TRIG[i] < 0) return;
+  digitalWrite(TRIG[i], LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG[i], HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG[i], LOW);
+  unsigned long us = pulseIn(ECHO[i], HIGH, 8000);
+  dist[i] = us ? (int)(us / 58) : 999;
+  if (dist[i] < LIMIT) { if (nearCnt[i] < 2) nearCnt[i]++; } else nearCnt[i] = 0;
+}
+bool isNear(int i) { return nearCnt[i] >= 2; }     // قراءتان متتاليتان لتجنب الإنذار الكاذب
+
+// رقم الاتجاه المطلوب: 0 أمام، 1 خلف، 2 يسار، 3 يمين، -1 توقف
+int wanted() {
+  for (int i = 0; i < 4; i++) if (lastDir == mv[i]) return i;
+  if (lastDir == 'G' || lastDir == 'I') return 0;
+  if (lastDir == 'H' || lastDir == 'J') return 1;
+  return -1;
+}
+
+void smartDrive(unsigned long now) {
+  long dt = now - lastSmart; lastSmart = now;
+  bool horn = false;
+  int w = wanted();
+  if (w >= 0) {                                  // أنت تقود: امنع الاصطدام فقط
+    offsetMs = 0; clearSince = 0;
+    if (isNear(w)) { applyDir('S'); horn = true; }
+    else applyDir(lastDir);
+  } else if (smartOn && now - lastCmd < 2500) {  // السيارة واقفة والتطبيق متصل
+    bool f = isNear(0), b = isNear(1);
+    if (f || b) {
+      clearSince = 0; horn = true;
+      if (f && !b && offsetMs > -(long)MAX_ESCAPE)      { applyDir(mv[1]); offsetMs -= dt; }  // ابتعد للخلف
+      else if (b && !f && offsetMs < (long)MAX_ESCAPE)  { applyDir(mv[0]); offsetMs += dt; }  // ابتعد للأمام
+      else applyDir('S');                                            // محصورة: أطلِق التنبيه وابقَ في مكانك
+    } else if (offsetMs != 0) {                  // ارجع إلى مكانك بعد أن يبتعد الجسم
+      int src = offsetMs > 0 ? 1 : 0;            // الجهة التي جاء منها الجسم
+      if (dist[src] <= LIMIT + 25) { clearSince = 0; applyDir('S'); }
+      else {
+        if (clearSince == 0) clearSince = now;
+        if (now - clearSince < 2000) applyDir('S');
+        else if (offsetMs > 0) { applyDir(mv[1]); offsetMs -= dt; if (offsetMs < 0) offsetMs = 0; }
+        else                   { applyDir(mv[0]); offsetMs += dt; if (offsetMs > 0) offsetMs = 0; }
+      }
+    } else applyDir('S');
+  } else { applyDir('S'); offsetMs = 0; }
+  if (BUZZ >= 0) digitalWrite(BUZZ, (horn && (now / 150) % 2 == 0) ? HIGH : LOW);
+}
+
+// حروف الحركة من التطبيق: مثل K1234
+void setMoves(int n) {
+  int d[4] = { n / 1000 % 10, n / 100 % 10, n / 10 % 10, n % 10 };
+  for (int i = 0; i < 4; i++) if (d[i] < 1 || d[i] > 4) return;
+  for (int i = 0; i < 4; i++) mv[i] = "FBLR"[d[i] - 1];
+}
+
+bool isPwmPin(int p) { return p == 3 || p == 5 || p == 6 || p == 9 || p == 10 || p == 11; }
+
+int pctToPwm(int pct) {
+  if (pct <= 0) return 0;
+  if (pct > 100) pct = 100;
+  return map(pct, 1, 100, MIN_PWM, MAX_PWM);
+}
+
+${drv2()?`const int pinIn2[4] = {${drv2().join(", ")}};   // المشغّل الثاني: يكرر أوامر الأول
+
+`:""}// تحديث الأرجل: PWM حقيقي حيث يتوفر، ومحاكاة برمجية في سواه
+void refreshPins() {
+  unsigned int ph = (micros() >> 4) & 255;
+  for (int i = 0; i < 4; i++) {
+    byte d = duty[i];
+    if (hw[i]) {
+      if (d != lastDuty[i]) { lastDuty[i] = d; analogWrite(pinIn[i], d); }
+    } else {
+      digitalWrite(pinIn[i], (d > 0 && (d >= 250 || ph < d)) ? HIGH : LOW);
+    }${drv2()?`
+    if (isPwmPin(pinIn2[i])) analogWrite(pinIn2[i], d);
+    else digitalWrite(pinIn2[i], (d > 0 && (d >= 250 || ph < d)) ? HIGH : LOW);`:""}
+  }
+}
+
+void stopAll() {
+  for (int i = 0; i < 4; i++) duty[i] = 0;
+  refreshPins();
+}
+
+// قيمة v بين -255 و255، والموجب يعني الدوران إلى الأمام
+void driveSide(bool right, int v) {
+  int f = right ? 0 : 2, b = f + 1;
+  if (reversed) { f = 3 - f; b = 3 - b; }
+  int pw = abs(v); if (pw > 255) pw = 255;
+  duty[f] = v > 0 ? pw : 0;
+  duty[b] = v < 0 ? pw : 0;
+}
+
+// سرعة العجلة الداخلية عند الانعطاف
+int inner(int x) {
+  int y = (int)(x * ARC);
+  return (y < MIN_PWM) ? 0 : y;
+}
+
+void applyDir(char c) {
+  int v = pctToPwm(min(driveSpeed, speedCap));
+  int t = pctToPwm(min(turnSpeed, speedCap));
+  switch (c) {
+    case 'F': targetL =  v;        targetR =  v;        break;  // أمام
+    case 'B': targetL = -v;        targetR = -v;        break;  // خلف
+    case 'L': targetL = -t;        targetR =  t;        break;  // دوران إلى اليسار
+    case 'R': targetL =  t;        targetR = -t;        break;  // دوران إلى اليمين
+    case 'G': targetL =  inner(v); targetR =  v;        break;  // أمام مع انعطاف يسار
+    case 'I': targetL =  v;        targetR =  inner(v); break;  // أمام مع انعطاف يمين
+    case 'H': targetL = -inner(v); targetR = -v;        break;  // خلف مع انعطاف يسار
+    case 'J': targetL = -v;        targetR = -inner(v); break;  // خلف مع انعطاف يمين
+    default:  targetL = 0;         targetR = 0;         break;  // توقف
+  }
+}
+
+// تسارع تدريجي، والتوقف فوري
+int stepTo(int c, int t) {
+  if (t == 0) return 0;
+  if (c < t) return min(c + RAMP, t);
+  if (c > t) return max(c - RAMP, t);
+  return c;
+}
+
+// تغيير الترتيب من التطبيق: M0 = مثل ما هو، M1 = بالعكس
+void setOrder(int n) {
+  targetL = targetR = curL = curR = 0; stopAll();
+  reversed = (n == 1);
+}
+
+// انتهاء قراءة رقم أمر (V أو W أو C أو M)
+void finishNum() {
+  switch (pendKey) {
+    case 'V': driveSpeed = constrain(pendNum, 0, 100); break;
+    case 'W': turnSpeed  = constrain(pendNum, 0, 100); break;
+    case 'C': speedCap   = constrain(pendNum, 10, 100); break;
+    case 'M': setOrder(pendNum); break;
+    case 'Y': smartOn = (pendNum == 1); offsetMs = 0; break;
+    case 'K': setMoves(pendNum); break;
+  }
+  pendKey = 0;
+}
+
+void handleByte(char c) {
+  if (pendKey) {
+    if (c >= '0' && c <= '9') { if (pendNum < 3000) pendNum = pendNum * 10 + (c - '0'); return; }
+    finishNum();
+    applyDir(lastDir);
+    if (c == '\\n' || c == '\\r') return;
+  }
+  if (c == 'P') { LINK.println(F("PONG")); return; }     // فحص الاتصال
+  if (c == 'Q') {                                        // التحقق من الكود المرفوع
+    LINK.print(F("STAT,${CODE_VER},")); LINK.print(driveSpeed); LINK.print(','); LINK.print(turnSpeed);
+    LINK.print(','); LINK.print(speedCap);
+    LINK.println(F(",${pinSig(c)}"));
+    return;
+  }
+  if (c == 'V' || c == 'W' || c == 'C' || c == 'M' || c == 'Y' || c == 'K') { pendKey = c; pendNum = 0; return; }
+  if (c == '\\n' || c == '\\r' || c == ' ') return;
+  lastCmd = millis();
+  lastDir = c;
+  applyDir(c);
+}
+
+void setup() {
+  for (int i = 0; i < 4; i++) { pinMode(pinIn[i], OUTPUT); digitalWrite(pinIn[i], LOW); hw[i] = isPwmPin(pinIn[i]); }
+  LINK.begin(${c.baud});${drv2()?`
+  for (int i = 0; i < 4; i++) pinMode(pinIn2[i], OUTPUT);`:""}
+  for (int i = 0; i < 4; i++) if (TRIG[i] >= 0) { pinMode(TRIG[i], OUTPUT); pinMode(ECHO[i], INPUT); }
+  if (BUZZ >= 0) pinMode(BUZZ, OUTPUT);
+  stopAll();
+  applyDir('S');
+  LINK.println(F("READY"));   // إذا ظهرت هذه الكلمة أثناء التشغيل فالأردوينو أعاد التشغيل (هبوط جهد غالبًا)
+}
+
+void loop() {
+  // 1) الاستقبال أولًا، وتسجيل لحظة آخر بايت وارد
+  while (LINK.available()) { handleByte((char)LINK.read()); lastRxMs = millis(); }
+  unsigned long now = millis();
+  // SoftwareSerial نصف مزدوج: أثناء الإرسال يفقد بايتات واردة. إن امتلأ المخزن نبلّغ التطبيق
+${c.hw?"":`  if (LINK.overflow() && now - lastOvf > 2000) { lastOvf = now; LINK.println(F("OVF")); }`}
+  if (now - lastCmd > TIMEOUT_MS && (targetL != 0 || targetR != 0)) { lastDir = 'S'; applyDir('S'); }   // أمان: توقف عند انقطاع الأوامر
+  readSensor(now);
+  now = millis();
+  smartDrive(now);
+  if (now - lastDist >= 700 && now - lastRxMs > 30 && !LINK.available()) {   // إرسال المسافات للتطبيق
+    lastDist = now; LINK.print(F("D"));
+    for (int i = 0; i < 4; i++) { LINK.print(','); LINK.print(TRIG[i] < 0 ? -1 : dist[i]); }
+    LINK.println();
+  }
+  if (now - lastRamp >= 10) {
+    lastRamp = now;
+    curL = stepTo(curL, targetL);
+    curR = stepTo(curR, targetR);
+    driveSide(true,  curR);
+    driveSide(false, curL);
+  }
+  refreshPins();
+  // نبضة حياة قصيرة (3 بايتات) كل 1.5 ثانية، ولا تُرسَل إلا إذا لم يكن هناك وارد حديث
+  // حتى لا يضيع أي بايت من أوامر التطبيق أثناء الإرسال
+  if (now - lastHb >= 1500 && now - lastRxMs > 30 && !LINK.available()) { lastHb = now; LINK.print(F("HB\\n")); }
+}
+`;
+}
+function checkPins(){
+  const raw=parsePins($("pins").value), c=cfg(), m=$("pinsMsg"), bad=[];
+  if(raw.length!==4) bad.push("يجب كتابة أربعة أرقام بالضبط (كتبتَ "+raw.length+").");
+  else{
+    if(new Set(raw).size<4) bad.push("يوجد رقم مكرر — لكل سلك رجل مختلفة.");
+    raw.forEach(n=>{
+      if(n<0||n>19) bad.push("الرقم "+n+" غير موجود في الأردوينو (من 0 إلى 13، أو A0 إلى A5).");
+      if(n===c.rx||n===c.tx) bad.push("الرقم "+n+" محجوز للبلوتوث، فاختر رقمًا آخر.");
+    });
+  }
+  [c.rx,c.tx].forEach(n=>{ if(n<0||n>19) bad.push("منفذ البلوتوث "+n+" غير صالح (من 0 إلى 13، أو A0=14 … A5=19)."); });
+  if(c.rx===c.tx) bad.push("منفذا البلوتوث RX وTX يجب أن يكونا مختلفين.");
+  if(!c.hw&&(c.rx<2||c.tx<2)) bad.push("الرجلان 0 و1 للـ UART العتادي: إما أن تستخدمهما معًا (RX=0 وTX=1) أو تبتعد عنهما كليًا.");
+  m.className="msg "+(bad.length?"bad":"ok");
+  m.innerHTML=bad.length?bad.map(x=>"❌ "+x).join("<br>"):"✅ ممتاز! الأرقام: "+raw.map(pinName).join(" · ")+(raw.some(n=>n<2)?"<br>⚠️ المنفذان 0 و1 يُستعملان في رفع الكود: افصل سلكهما عن الأردوينو أثناء الرفع ثم أعده.":"");
+  $("btNote").textContent=c.hw?"الوضع: UART العتادي (Serial) على D0 وD1 — أكثر استقرارًا، لكن يجب فصل سلكَي البلوتوث عند رفع الكود.":"الوضع: SoftwareSerial على "+pinName(c.rx)+" (RX) و"+pinName(c.tx)+" (TX).";
+  return !bad.length;
+}
+function renderDiagram(){
+  const c=cfg(), d2=drv2(), sn=sensors().map((x,i)=>({...x,i})).filter(x=>x.t>=0), bz=buzzPin(), o=[], P=pinName;
+  const T=(x,y,t,f=13,col="#1d2140",w=700)=>o.push(`<text x="${x}" y="${y}" text-anchor="middle" font-size="${f}" font-weight="${w}" fill="${col}">${t}</text>`);
+  const B=(x,y,w,h,fill,st)=>o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${fill}" stroke="${st}" stroke-width="2"/>`);
+  const L=(a,b,c2,d,col="#5b4bff",dash)=>o.push(`<line x1="${a}" y1="${b}" x2="${c2}" y2="${d}" stroke="${col}" stroke-width="3"${dash?' stroke-dasharray="6 5"':""}/>`);
+  const sh=sn.length*22+44, by=190+sh+16;
+  B(330,80,170,330,"#eef1ff","#5b4bff"); T(415,108,"Arduino",17); T(415,128,"🧠",20);
+  B(40,80,200,70,"#fff3d6","#ffb020"); T(140,106,"📶 البلوتوث HC-05"); T(140,128,"TXD→"+P(c.rx)+" · RXD→"+P(c.tx),12,"#6c7396",600); L(240,115,330,115,"#ffb020"); 
+  if(sn.length){ B(40,190,200,sh,"#dcf6ec","#18b878"); T(140,214,"📏 حساسات HC-SR04");
+    sn.forEach((x,k)=>T(140,238+k*22,SIDES[x.i]+": Trig "+P(x.t)+" / Echo "+P(x.e),12,"#0b6e4a",600)); L(240,190+sh/2,330,190+sh/2,"#18b878"); }
+  if(bz>=0){ B(40,by,200,56,"#fde6e9","#ef4a5b"); T(140,by+24,"📢 المنبّه الصوتي"); T(140,by+44,"+ → "+P(bz)+" · − → GND",12,"#a3202c",600); L(240,by+28,330,by+28,"#ef4a5b"); }
+  B(560,8,190,38,"#f2f3ff","#6c7396"); T(655,32,"🔋 البطارية 12V");
+  const drv=(y,n,pins,sub)=>{ B(560,y,190,110,"#fff","#5b4bff"); T(655,y+26,"مشغّل المحركات "+n); T(655,y+48,"IN1-4: "+pins,12,"#6c7396",600); if(sub) T(655,y+68,sub,11,"#8a5a00",600);
+    [0,1].forEach(m=>{ const my=y+8+m*52; B(800,my,90,44,"#edeaff","#8a5bff"); T(845,my+27,"⚙️ محرك "+(n===1?m+1:m+3),12); L(750,my+22,800,my+22,"#8a5bff"); T(775,my+16,"OUT"+(m*2+1)+"/"+(m*2+2),9,"#6c7396",600); }); };
+  drv(80,1,[c.in1,c.in2,c.in3,c.in4].map(P).join(" "));
+  const two=$("ndrv").value==="2";
+  if(two) drv(250,2,(d2||[c.in1,c.in2,c.in3,c.in4]).map(P).join(" "),d2?"":"(نفس أرجل الأول)");
+  L(500,125,560,125); if(two) L(500,295,560,295); L(655,46,655,80,"#ef4a5b"); if(two){ L(655,190,655,250,"#ef4a5b",1); T(700,224,"12V + GND",11,"#a3202c",600); }
+  T(530,115,"إشارات",11,"#5b4bff",600);
+  const h=Math.max(430,by+80);
+  $("diagram").innerHTML=`<svg viewBox="0 0 910 ${h}" style="min-width:640px;width:100%;direction:ltr;font-family:system-ui,Tahoma,sans-serif">${o.join("")}</svg><div class="hint">الأرضي (GND) مشترك بين الأردوينو والبطارية والمشغّلَين والحساسات. لا تأخذ 5V من المشغّل للأردوينو.</div>`;
+}
+function renderIno(){
+  const c=cfg(); $("inoCode").textContent=genIno(c); $("btPinsTxt").textContent=pinName(c.rx)+" وَ"+pinName(c.tx);
+  const rows=[["البلوتوث VCC","5V"],["البلوتوث GND","GND"],["البلوتوث TXD","D"+c.rx],["البلوتوث RXD","D"+c.tx+" عبر مقسّم جهد (مقاومة 1kΩ ومقاومة 2kΩ)"],
+    ["المشغّل الأول IN1","D"+c.in1],["المشغّل الأول IN2","D"+c.in2],["المشغّل الأول IN3","D"+c.in3],["المشغّل الأول IN4","D"+c.in4],
+    ["المشغّل الأول OUT1/OUT2","المحرك 1 (مثلاً الأمامي الأيسر)"],["المشغّل الأول OUT3/OUT4","المحرك 2 (مثلاً الأمامي الأيمن)"],
+    ["المشغّل الأول GND","GND الأردوينو + سالب البطارية"],["المشغّل الأول 12V","موجب البطارية"]];
+  sensors().forEach((x,i)=>{ if(x.t>=0) rows.push(["حساس "+SIDES[i]+" (HC-SR04)","Trig → "+pinName(x.t)+" · Echo → "+pinName(x.e)+" · VCC → 5V · GND → GND"]); });
+  if(buzzPin()>=0) rows.push(["المنبّه الصوتي (Active Buzzer)","+ → "+pinName(buzzPin())+" · − → GND"]);
+  if($("ndrv").value==="2"){ const sh=!drv2(), q=drv2()||[c.in1,c.in2,c.in3,c.in4];
+    q.forEach((p,i)=>rows.push(["المشغّل الثاني IN"+(i+1),pinName(p)+(sh?" (نفس أرجل الأول — توازي)":"")]));
+    rows.push(["المشغّل الثاني OUT1/OUT2","المحرك 3 (مثلاً الخلفي الأيسر)"],["المشغّل الثاني OUT3/OUT4","المحرك 4 (مثلاً الخلفي الأيمن)"],
+      ["المشغّل الثاني 12V","موجب البطارية نفسها"],["المشغّل الثاني GND","سالب البطارية + GND الأردوينو (أرضي مشترك)"],["تنبيه","لا تأخذ 5V من أي مشغّل للأردوينو"]); }
+  $("wiring").innerHTML="<table><tr><th>الطرف</th><th>يُوصَل بـ</th></tr>"+rows.map(r=>`<tr><td>${r[0]}</td><td dir="ltr" style="text-align:start">${r[1]}</td></tr>`).join("")+"</table>"; renderDiagram();
+}
+["pins","btrx","bttx"].forEach(id=>$(id).addEventListener("input",()=>{ checkPins(); renderIno(); }));
+$("baud").addEventListener("change",renderIno);
+$("btnCopy").onclick=async()=>{
+  const t=genIno(cfg());
+  try{ await navigator.clipboard.writeText(t); $("btnCopy").textContent="✅ تم النسخ! الصقه الآن في أردوينو"; celebrate(); }
+  catch{ const r=document.createRange(); r.selectNodeContents($("inoCode")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); $("btnCopy").textContent="الكود محدد في الأسفل — اضغط Ctrl+C"; $("inoCode").closest("details").open=true; }
+  setTimeout(()=>$("btnCopy").textContent="📋 انسخ كود السيارة",4000);
+};
+$("btnDl").onclick=()=>{
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([genIno(cfg())],{type:"text/plain"}));
+  a.download="car_game.ino"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+
+/* ===================== الحالة العامة ===================== */
+const DIR_ICON={F:"↑",B:"↓",L:"←",R:"→",G:"↖",I:"↗",H:"↙",J:"↘",S:"■"};
+const AX={F:[0,-1],B:[0,1],L:[-1,0],R:[1,0],G:[-1,-1],I:[1,-1],H:[-1,1],J:[1,1],S:[0,0]};
+const S={mode:"head",armed:false,mirrored:true,sx:0,sy:0,hx:0,hy:0,cmd:"S",spd:(saved.spd!=null?saved.spd:1),eff:0,dx:0,dy:0,vPct:60,wPct:50,testing:false};
+let padCmd=null,keyCmd=null,manualStick=null,voiceCmd=null,voiceUntil=0;
+let track={ok:false,t:0,rx:0,ry:0,key:"head-turn",stop:false}, lastRaw=null;
+const SC={"head-turn":{x:0.30,y:0.18,bx:0,by:0.5},"head-tilt":{x:35,y:0.18,bx:0,by:0.5},hand:{x:0.30,y:0.30,bx:0.5,by:0.5},color:{x:0.30,y:0.30,bx:0.5,by:0.5}};
+const bases=Object.fromEntries(Object.entries(SC).map(([k,v])=>[k,{x:v.bx,y:v.by}]));
+function axesToCmd(ax,ay){
+  if(ay<0) return ax<0?"G":ax>0?"I":"F";
+  if(ay>0) return ax<0?"H":ax>0?"J":"B";
+  return ax<0?"L":ax>0?"R":"S";
+}
+function setStatus(t,k){ const s=$("status"); s.textContent=t; s.className="badge "+(k||"info"); }
+
+/* ===================== قناة الاتصال (تسلسلي / BLE) مع إعادة الاتصال التلقائية ===================== */
+let link=null, wantConn=false, reconnTimer=null, reconnN=0, reconnBusy=false, lastRx=0, lastPing=0, bleDev=null, closeP=Promise.resolve();
+let sentV=-1,sentW=-1,sentCmd="",tV=0,tW=0,tC=0,tSync=0, rxBytes=0, pingWait=null, statWait=null;
+let everHeard=false, muteWarned=false, wPending=0, wFail=0, drops=[], connectedAt=0, rebootN=0, silentLogged=false;
+function chip(id,cls,txt){ const e=$(id); e.className="chip "+(cls||""); e.querySelector("b").textContent=txt; }
+function send(s,force){
+  if(!link) return;
+  // لا نكدّس الكتابات إذا كان البلوتوث بطيئًا (حتى أوامر التوقف لها سقف، فلا تنفجر الطابور عند عودة الرابط)
+  if(wPending>(force?40:6)) return;
+  wPending++;
+  try{
+    Promise.resolve(link.write(s)).then(()=>{ wPending=Math.max(0,wPending-1); wFail=0; })
+      .catch(e=>{ wPending=Math.max(0,wPending-1); if(++wFail>=3){ linkLost("فشل الكتابة: "+e.name+" — "+e.message); } });
+  }catch(e){ wPending=Math.max(0,wPending-1); if(++wFail>=3){ linkLost("فشل الكتابة: "+e.name+" — "+e.message); } }
+}
+function linkLost(why){ if(link) onDisconnected(true,why); }
+
+async function readLoop(port,L){
+  const dec=new TextDecoder(); let buf="";
+  while(port.readable&&!L.closed){
+    let rd=null;
+    try{
+      rd=port.readable.getReader(); L.reader=rd;
+      while(true){
+        const {value,done}=await rd.read(); if(done) break;
+        lastRx=performance.now(); rxBytes+=value.length; buf+=dec.decode(value,{stream:true}); let i;
+        while((i=buf.indexOf("\n"))>=0){ const ln=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(ln) onLine(ln); }
+        if(buf.length>200) buf="";   // حماية: لا نتراكم على بيانات تالفة بلا سطر جديد
+      }
+    }catch(e){
+      // أخطاء عابرة (BufferOverrun/Framing/Break): نسجّلها دون إسقاط الاتصال ونتابع بقارئ جديد
+      if(!L.closed){ const k=e.name+"|"+e.message, n=performance.now();
+        if(L.errK!==k||n-(L.errT||0)>3000){ L.errK=k; L.errT=n; log("قراءة: "+e.name+" — "+e.message); } }
+    }
+    finally{ try{rd&&rd.releaseLock()}catch{} L.reader=null; }
+    if(L.closed) break;
+    await sleep(30);
+  }
+  if(!L.closed&&link===L) linkLost("توقفت القراءة: المنفذ لم يعد مقروءًا");
+}
+async function openPort(port){
+  await port.open({baudRate:parseInt($("baud").value)||9600});
+  const writer=port.writable.getWriter(), enc=new TextEncoder();
+  const L={name:"السيارة",port,closed:false,reader:null};
+  L.write=s=>writer.write(enc.encode(s));
+  L.close=async()=>{ L.closed=true; try{ if(L.reader) await L.reader.cancel(); }catch{} await sleep(80);
+    try{writer.releaseLock()}catch{} try{await port.close()}catch{} };
+  readLoop(port,L);
+  port.addEventListener("disconnect",()=>{ if(link===L) linkLost("المتصفح أبلغ بحدث disconnect (سقط المنفذ)"); });
+  return L;
+}
+async function connectSerial(rf){
+  if(!("serial" in navigator)) throw new Error("المتصفح لا يدعم Web Serial — استخدم Chrome أو Edge");
+  let port;
+  if(rf){ const id="00001101-0000-1000-8000-00805f9b34fb";
+    port=await navigator.serial.requestPort({allowedBluetoothServiceClassIds:[id],filters:[{bluetoothServiceClassId:id}]}); }
+  else port=await navigator.serial.requestPort();
+  return openPort(port);
+}
+async function autoOpenSerial(){
+  if(!("serial" in navigator)) throw new Error("NOPORT");
+  let ports=[]; try{ ports=await navigator.serial.getPorts(); }catch{}
+  if(!ports.length) throw new Error("NOPORT");
+  const key=p=>{ try{ return JSON.stringify(p.getInfo()); }catch{ return ""; } };
+  ports.sort((a,b)=>(key(b)===saved.lastPortInfo)-(key(a)===saved.lastPortInfo));
+  for(const p of ports){
+    let L=null;
+    // منفذ وحيد ولم تصلنا من السيارة أي بيانات بعد: نُبقيه مفتوحًا بدل فتحه وإغلاقه باستمرار
+    try{ L=await openPort(p); link=L; const ms=await pingOnce(2500); if(ms!==null||(ports.length===1&&!everHeard)) return L; }catch(e){ log("فتح المنفذ: "+e.message); }
+    link=null; if(L){ try{ await L.close(); }catch{} }
+  }
+  throw new Error("NOREPLY");
+}
+async function bleOpen(dev){
+  const SVC=0xFFE0, CH=0xFFE1;
+  const srv=await dev.gatt.connect(), svc=await srv.getPrimaryService(SVC), ch=await svc.getCharacteristic(CH);
+  const L={name:dev.name||"BLE",dev,closed:false};
+  const dec=new TextDecoder(); let buf="";
+  try{ await ch.startNotifications();
+    ch.addEventListener("characteristicvaluechanged",e=>{ lastRx=performance.now(); rxBytes+=e.target.value.byteLength; buf+=dec.decode(e.target.value); let i;
+      while((i=buf.indexOf("\n"))>=0){ const ln=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(ln) onLine(ln); }
+      if(buf.length>200) buf=""; });
+  }catch(e){ log("BLE إشعارات: "+e.message); }
+  if(!dev._wired){ dev._wired=true; dev.addEventListener("gattserverdisconnected",()=>{ if(link&&link.dev===dev&&!link.closed) linkLost("BLE: gattserverdisconnected"); }); }
+  const enc=new TextEncoder(); let chain=Promise.resolve(), pending=0;
+  L.write=s=>{ if(pending>10) return chain; const b=enc.encode(s);
+    for(let i=0;i<b.length;i+=20){ const part=b.slice(i,i+20); pending++;
+      chain=chain.then(()=>ch.writeValueWithoutResponse?ch.writeValueWithoutResponse(part):ch.writeValue(part)).catch(()=>{}).then(()=>{pending--;}); }
+    return chain; };
+  L.close=async()=>{ L.closed=true; try{dev.gatt.disconnect()}catch{} };
+  return L;
+}
+async function connectBLE(){
+  if(!navigator.bluetooth) throw new Error("المتصفح لا يدعم Web Bluetooth");
+  bleDev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0xFFE0]});
+  saved.bleName=bleDev.name||""; persist();
+  return bleOpen(bleDev);
+}
+async function autoOpenBLE(){
+  if(!bleDev&&navigator.bluetooth&&navigator.bluetooth.getDevices){
+    try{ const ds=await navigator.bluetooth.getDevices(); bleDev=ds.find(d=>d.name===saved.bleName)||ds[0]||null; }catch{}
+  }
+  if(!bleDev) throw new Error("NOPORT");
+  return bleOpen(bleDev);
+}
+const autoOpen=()=>$("ttype").value==="ble"?autoOpenBLE():autoOpenSerial();
+
+function connUi(state,info){
+  const m=$("mascot"), b=$("bigSt");
+  if(state==="on"){ m.className="mascot awake"; m.textContent="🚗✨"; b.textContent="السيارة مستيقظة! 😎"; $("btnConn").textContent="⛔ أنِم السيارة"; chip("chipConn","ok","السيارة مستيقظة"); }
+  else if(state==="try"){ m.className="mascot sleep"; m.textContent="🚗"; b.textContent="جارٍ إيقاظ السيارة… ⏳"; $("btnConn").textContent="⛔ إلغاء"; chip("chipConn","bad","جارٍ الاتصال…"); }
+  else { m.className="mascot sleep"; m.textContent="🚗"; b.textContent="السيارة نائمة 😴"; $("btnConn").textContent="🔌 أيقِظ السيارة"; chip("chipConn","","السيارة نائمة"); }
+  if(info) $("connInfo").innerHTML=info;
+}
+function onConnected(){
+  reconnN=0; wFail=0; wPending=0; wantConn=true; saved.wantConn=true; persist();
+  lastRx=performance.now(); connectedAt=lastRx; silentLogged=false; sentV=sentW=-1; sentCmd=""; tSync=0;
+  connUi("on","✅ الاتصال قائم. وإذا انقطع فسيعود تلقائيًا."); log("تم الاتصال");
+  if(link.port){ try{ saved.lastPortInfo=JSON.stringify(link.port.getInfo()); persist(); }catch{} }
+  mark("conn","تم الاتصال بالسيارة! 🎉");
+  setTimeout(sendConfig,350); setTimeout(verifyCode,1300);
+}
+function onDisconnected(lost,why){
+  const l=link; link=null;
+  if(l){ l.closed=true; closeP=(async()=>{ try{ await l.close(); }catch{} })(); }
+  if(S.armed) setArmed(false);
+  const up=connectedAt?Math.round((performance.now()-connectedAt)/1000):0;
+  log((lost?"انقطع الاتصال":"تم قطع الاتصال")+(why?" — السبب: "+why:"")+(up?" (بعد "+up+" ث من الاتصال، "+rxBytes+" بايت مستلمة)":""));
+  if(lost){ const n=Date.now(); drops=drops.filter(t=>n-t<120000); drops.push(n);
+    if(drops.length>=3){ notify("الاتصال ينقطع كثيرًا — جرّب نصيحة المكثف في المرحلة الثانية (😕 هل ينقطع الاتصال كثيرًا؟)","warn"); drops=[]; } }
+  if(wantConn) scheduleReconnect(lost); else connUi("off",lost?"⚠️ انقطع الاتصال.":"السيارة نائمة. اضغط الزر لإيقاظها.");
+}
+function scheduleReconnect(lost,delay){
+  if(!wantConn||reconnTimer||link) return;
+  reconnN++;
+  const d=delay!=null?delay:Math.min(1500+reconnN*500,6000);
+  connUi("try",(lost?"⚠️ انقطع الاتصال — ":"")+"🔄 تجري إعادة الاتصال تلقائيًا (المحاولة "+reconnN+")… لا حاجة إلى الضغط على شيء."+(reconnN>4?"<br>إذا لم يتصل: تأكد من أن السيارة تعمل وأن البلوتوث مقترن، أو اضغط «إلغاء» وجرّب منفذ COM الآخر.":""));
+  reconnTimer=setTimeout(async()=>{
+    reconnTimer=null; if(!wantConn||link||reconnBusy) return;
+    reconnBusy=true;
+    try{ await closeP; await sleep(400); link=await autoOpen(); onConnected(); }
+    catch(e){ link=null;
+      if(e.message==="NOPORT"){ wantConn=false; saved.wantConn=false; persist();
+        connUi("off","اضغط الزر مرة واحدة واختر الجهاز، وبعدها يتصل تلقائيًا في كل مرة.<br><small>(على الحاسوب افتح الصفحة من localhost أو https ليتذكر المتصفح الجهاز)</small>"); }
+      else{ if(e.message!=="NOREPLY") log("إعادة الاتصال: "+e.message); else log("إعادة الاتصال: المنفذ فُتح لكن السيارة لم تردّ"); scheduleReconnect(false); }
+    }
+    finally{ reconnBusy=false; }
+  },d);
+}
+$("btnConn").onclick=async()=>{
+  if(link||wantConn){
+    wantConn=false; saved.wantConn=false; persist(); clearTimeout(reconnTimer); reconnTimer=null;
+    if(link){ try{ await link.write("S"); }catch{} onDisconnected(false,"أنمتَ السيارة بالزر"); } else connUi("off","السيارة نائمة.");
+    return;
+  }
+  const t=$("ttype").value;
+  everHeard=false; muteWarned=false; wantConn=true; saved.wantConn=true; persist(); connUi("try","⏳ جارٍ الاتصال…");
+  try{ link=t==="ble"?await connectBLE():await connectSerial(t==="rfcomm"); onConnected(); }
+  catch(e){ link=null;
+    const cancelled=e.name==="NotFoundError"||/No port selected|cancel|chosen/i.test(e.message);
+    if(cancelled){ wantConn=false; saved.wantConn=false; persist(); connUi("off","لم تختر جهازًا. حاول مرة أخرى."); }
+    else{ log("فشل الاتصال: "+e.message); connUi("try","❌ "+e.message+(/open/i.test(e.message)?" — ربما المنفذ مشغول؟ أغلق أي برنامج آخر يستخدمه (مثل مراقب التسلسل Serial Monitor).":"")); scheduleReconnect(false,2000); }
+  }
+};
+// مراقبة الاتصال: نبضات الحياة تصل كل 1.5 ث؛ إن صمتت السيارة طويلًا نفحصها ثم نعيد الاتصال
+setInterval(()=>{
+  if(!link) return; const now=performance.now(), gap=now-lastRx;
+  if(gap>2500&&now-lastPing>2000){ lastPing=now; send("P"); }
+  if(gap>5000&&!silentLogged){ silentLogged=true; log("تنبيه: لا بيانات واردة منذ 5 ثوانٍ"); }
+  if(gap<=5000) silentLogged=false;
+  if(gap>15000){
+    if(everHeard) onDisconnected(true,"صمت السيارة أكثر من 15 ثانية بلا أي بيانات");
+    else if(!muteWarned){ muteWarned=true; notify("الاتصال مفتوح لكن السيارة لا ترد: تأكد من رفع الكود الجديد ومن سلكَي TXD وRXD","warn"); }
+  }
+},1000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&wantConn&&!link&&!reconnTimer) scheduleReconnect(false,300); });
+if("serial" in navigator) navigator.serial.addEventListener("connect",()=>{ if(wantConn&&!link){ clearTimeout(reconnTimer); reconnTimer=null; scheduleReconnect(false,500); } });
+function bootConnect(){
+  if(!saved.wantConn) return;
+  if($("ttype").value!=="ble"&&!("serial" in navigator)) return;
+  wantConn=true; scheduleReconnect(false,400);
+}
+
+function onLine(ln){
+  everHeard=true;
+  if(ln.startsWith("D,")){ const d=ln.split(",").slice(1).map(Number);
+    $("distTxt").textContent=d.map((v,i)=>v<0?"":SIDES[i]+": "+(v>=999?"خالٍ":v+" سم")).filter(Boolean).join(" · "); return; }
+  if(ln==="HB"||ln.startsWith("HB")) return;
+  if(ln==="PONG"){ if(pingWait) pingWait(); return; }
+  if(ln.startsWith("STAT,")){ if(statWait) statWait(ln.split(",")); return; }
+  if(ln==="READY"){
+    // READY لا يُرسل إلا عند إقلاع الأردوينو. ظهوره بعد الاتصال بثوانٍ = إعادة تشغيل = هبوط جهد/تشويش
+    const sec=Math.round((performance.now()-connectedAt)/1000);
+    if(connectedAt&&sec>2){ rebootN++;
+      notify("⚠️ الأردوينو أعاد التشغيل بعد "+sec+" ث من الاتصال (المرة "+rebootN+") — السبب غالبًا هبوط جهد أو تشويش من المحركات، وليس مشكلة برمجية","warn"); }
+    else log("◀ عملت السيارة");
+    sendConfig(); return; }
+  if(ln==="OVF"){ log("⚠️ مخزن استقبال الأردوينو امتلأ وضاعت بايتات (SoftwareSerial)"); return; }
+  log("◀ "+ln);
+}
+function pingOnce(timeout=1000){
+  return new Promise(res=>{
+    const t0=performance.now();
+    const to=setTimeout(()=>{ pingWait=null; res(null); },timeout);
+    pingWait=()=>{ clearTimeout(to); pingWait=null; res(performance.now()-t0); };
+    send("P",true);
+  });
+}
+function askStat(){
+  return new Promise(res=>{
+    const to=setTimeout(()=>{ statWait=null; res(null); },1800);
+    statWait=a=>{ clearTimeout(to); statWait=null; res(a); };
+    send("Q\n",true);
+  });
+}
+function setBrain(k,t){ const m=$("brainSt"); m.className="msg "+(k==="ok"?"ok":k==="bad"?"bad":""); m.textContent=t; }
+async function verifyCode(){
+  if(!link){ setBrain("wait","اتصل بالسيارة (المرحلة الثانية) وسنتحقق تلقائيًا من سلامة الكود ✅"); return; }
+  setBrain("run","⏳ نسأل السيارة…");
+  const stat=await askStat();
+  if(!stat){ setBrain("bad","⚠️ لم تفهم السيارة الطلب — الكود المرفوع عليها قديم. انسخ الكود الجديد وارفعه (المرحلة الأولى)."); notify("ارفع الكود الجديد إلى السيارة","warn"); return; }
+  if(+stat[1]!==CODE_VER||stat[5]!==pinSig(cfg())){ setBrain("bad","⚠️ الكود المرفوع على السيارة لا يطابق الأرقام التي كتبتها. انسخ الكود الجديد وارفعه مرة واحدة."); notify("الكود المرفوع على السيارة لا يطابق الإعدادات","warn"); return; }
+  setBrain("ok","✅ دماغ السيارة جاهز!"); mark("code","دماغ السيارة جاهز! 🧠");
+}
+
+/* ---- لعبة قوة الإشارة ---- */
+$("btnSig").onclick=async()=>{
+  const m=$("sigMsg"), st=$("sigStars");
+  if(!link){ m.className="msg warn"; m.textContent="أيقظ السيارة أولًا (الزر في الأعلى)."; return; }
+  if(S.armed) setArmed(false);
+  m.className="msg"; m.textContent="⏳ جارٍ الاختبار…"; st.textContent="☆☆☆";
+  const n=20; let ok=0,sum=0;
+  for(let i=0;i<n;i++){ const ms=await pingOnce(1000); if(ms!==null){ ok++; sum+=ms; } if(!link) break; await sleep(100); }
+  const avg=ok?Math.round(sum/ok):0, stars=ok===n&&avg<350?3:ok>=n*0.85?2:ok>0?1:0;
+  st.textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+  if(stars===3){ m.className="msg ok"; m.textContent="🏆 إشارة ممتازة! ("+ok+"/"+n+")"; celebrate(); }
+  else if(stars>0){ m.className="msg warn"; m.textContent="الإشارة متقطعة ("+ok+"/"+n+"). قرّب الحاسوب من السيارة وجرّب نصيحة المكثف (😕 هل ينقطع الاتصال كثيرًا؟)."; }
+  else{ m.className="msg bad"; m.textContent="لا يوجد رد. تأكد من الكود (المرحلة الأولى) ومن توصيل الطرفين TXD وRXD."; }
+};
+
+/* ===================== السرعة ===================== */
+function setSpeed(i,silent){ S.spd=i; saved.spd=i; persist();
+  document.querySelectorAll("#speeds button").forEach(b=>b.classList.toggle("on",+b.dataset.s===i)); if(!silent) beep(300+i*150); }
+document.querySelectorAll("#speeds button").forEach(b=>b.onclick=()=>setSpeed(+b.dataset.s));
+
+/* ===================== بدء القيادة وإيقافها ===================== */
+function setArmed(a){
+  S.armed=a; resetShape();
+  const b=$("btnArm"); b.className="big "+(a?"stop":"go"); b.textContent=a?"🛑 توقّف":"🏁 هيّا! ابدأ القيادة";
+  chip("chipArm",a?"ok":"",a?"القيادة جارية!":"متوقفة"); log(a?"القيادة جارية":"القيادة متوقفة");
+  if(a&&link) mark("drive","بدأت القيادة! 🏁");
+}
+$("btnArm").onclick=()=>setArmed(!S.armed);
+document.addEventListener("visibilitychange",()=>{ if(document.hidden&&S.armed) setArmed(false); });
+
+/* ===================== التحكم اليدوي ===================== */
+document.querySelectorAll("#pad button").forEach(b=>{
+  b.onpointerdown=e=>{ e.preventDefault(); padCmd=b.dataset.c; };
+  b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{ padCmd=null; };
+});
+const keys=new Set();
+function kcmd(){
+  let ax=0,ay=0;
+  if(keys.has("ArrowUp")||keys.has("KeyW")) ay-=1; if(keys.has("ArrowDown")||keys.has("KeyS")) ay+=1;
+  if(keys.has("ArrowLeft")||keys.has("KeyA")) ax-=1; if(keys.has("ArrowRight")||keys.has("KeyD")) ax+=1;
+  keyCmd=(ax||ay)?axesToCmd(ax,ay):null;
+}
+const KEYS=["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD"];
+const inField=e=>/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+addEventListener("keydown",e=>{
+  if(e.code==="Escape"||(e.code==="Space"&&!inField(e))){ e.preventDefault(); if(S.armed) setArmed(false); if(saved.smart!==0){ setSmart(false); notify("توقف فوري: أُطفئ الوضع الذكي","warn"); } keys.clear(); kcmd(); return; }
+  if(KEYS.includes(e.code)&&!inField(e)){ e.preventDefault(); keys.add(e.code); kcmd(); }
+});
+addEventListener("keyup",e=>{ if(KEYS.includes(e.code)){ keys.delete(e.code); kcmd(); } });
+addEventListener("blur",()=>{ keys.clear(); kcmd(); padCmd=null; manualStick=null; });
+const zone=$("zone");
+function joy(e){ const r=zone.getBoundingClientRect();
+  manualStick={x:clamp(((e.clientX-r.left)/r.width-.5)/.42),y:clamp(((e.clientY-r.top)/r.height-.5)/.42)}; }
+zone.addEventListener("pointerdown",e=>{ zone.setPointerCapture(e.pointerId); joy(e); });
+zone.addEventListener("pointermove",e=>{ if(zone.hasPointerCapture(e.pointerId)) joy(e); });
+["pointerup","pointercancel"].forEach(ev=>zone.addEventListener(ev,()=>{ manualStick=null; resetShape(); }));
+
+/* ===================== تشكيل الإشارة: حساسية وتنعيم ومنطقة توقف ===================== */
+function resetShape(){ S.sx=S.sy=S.hx=S.hy=0; }
+function hyst(v,h,dz){
+  const x=dz*0.75;
+  if(h>0) return v>x?1:(v<-dz?-1:0);
+  if(h<0) return v<-x?-1:(v>dz?1:0);
+  return v>dz?1:(v<-dz?-1:0);
+}
+function shape(x,y,isJoy){
+  const g=isJoy?1:GAIN, a=1-SMOOTH*0.85;
+  S.sx+=(clamp(x*g)-S.sx)*a; S.sy+=(clamp(y*g)-S.sy)*a;
+  S.hx=hyst(S.sx,S.hx,DZ); S.hy=hyst(S.sy,S.hy,DZ);
+  return {ax:S.hx,ay:S.hy,stick:true};
+}
+function norm(t){
+  const sc=SC[t.key], b=bases[t.key];
+  let x=(t.rx-b.x)/sc.x, y=(t.ry-b.y)/sc.y;
+  if($("invX").checked) x=-x; if($("invY").checked) y=-y;
+  return {x,y};
+}
+
+/* ===================== الحلقة الرئيسية (20 مرة في الثانية) ===================== */
+const TRACKING=["head","hand","color"];
+function tick(){
+  if(S.testing) return;
+  const now=performance.now();
+  S.vPct=Math.min(SPEEDS[S.spd],CAP); S.wPct=Math.max(30,Math.round(S.vPct*.85));
+  let r={ax:0,ay:0,stick:false};
+  const mc=padCmd||keyCmd;
+  if(mc){ const a=AX[mc]; r={ax:a[0],ay:a[1],stick:false}; }
+  else if(manualStick){ r=shape(manualStick.x,manualStick.y,true); }
+  else if(S.armed&&TRACKING.includes(S.mode)){
+    if(track.ok&&now-track.t<500&&!track.stop){ const n=norm(track); r=shape(n.x,n.y,false); } else resetShape();
+  }
+  else if(S.armed&&S.mode==="voice"){
+    if(voiceCmd&&now<voiceUntil){ const a=AX[voiceCmd]; r={ax:a[0],ay:a[1],stick:false}; } else resetShape();
+  }
+  else resetShape();
+  const ax=r.ax, ay=r.ay, cmd=axesToCmd(ax,ay);
+  S.eff=cmd==="S"?0:(ay!==0?S.vPct:S.wPct); S.cmd=cmd;
+  S.dx=r.stick?S.sx:ax*0.9; S.dy=r.stick?S.sy:ay*0.9;
+
+  // بناء الحزمة المرسلة إلى السيارة
+  let out="";
+  if(now-tSync>3000){ sentV=-1; sentW=-1; tSync=now; }
+  if(S.vPct!==sentV&&now-tV>90){ out+="V"+S.vPct+"\n"; sentV=S.vPct; tV=now; }
+  if(S.wPct!==sentW&&now-tW>90){ out+="W"+S.wPct+"\n"; sentW=S.wPct; tW=now; }
+  // أثناء الحركة نكرر الأمر كل 250 مللي ثانية (مع مهلة الأمان 1000 في الأردوينو)،
+  // وفي الخمول كل ثانية فقط، فيقل الوارد على SoftwareSerial وتجد نبضات الحياة فجوات للإرسال
+  const gap=cmd==="S"?1000:250;
+  if(cmd!==sentCmd||now-tC>gap){ if(cmd!==sentCmd) log("→ "+cmd+" ("+S.eff+"%)"); out+=wire(cmd); sentCmd=cmd; tC=now; }
+  if(out) send(out, cmd==="S");
+
+  // تحديث الواجهة
+  $("cmdBig").textContent=DIR_ICON[cmd];
+  document.querySelectorAll("#pad button").forEach(b=>b.classList.toggle("hot",b.dataset.c===cmd&&cmd!=="S"));
+  $("dot").style.left=(50+clamp(S.dx)*42)+"%"; $("dot").style.top=(50+clamp(S.dy)*42)+"%";
+  $("spBar").style.width=S.eff+"%";
+}
+setInterval(tick,50);
+
+/* ===================== أنماط التحكم ===================== */
+const HINTS={
+ head:"حرّك رأسك: للأعلى = أمام، للأسفل = خلف، لليمين أو اليسار = دوران. شغّل الكاميرا، وانظر إلى الوسط ثم اضغط «هذا هو الوسط».",
+ hand:"حرّك كفّ يدك أمام الكاميرا. ✊ أغلق قبضتك = توقف فوري.",
+ color:"اضغط على أي جسم ملوّن في صورة الكاميرا (كرة، ورقة…) وستتبعه السيارة.",
+ voice:"قل: أمام، خلف، يمين، يسار، قف — أو «أمام يمين» للحركة المائلة. وتغيّر «أسرع» و«أبطأ» السرعة.",
+ off:"استخدم عصا التحكم أو أزرار الاتجاهات أو الأسهم."};
+function setMode(m){
+  S.mode=m; track.ok=false; resetShape(); voiceCmd=null;
+  document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+  $("modeHint").textContent=HINTS[m];
+  if(m==="voice") startVoice(); else stopVoice();
+  if(running) ensureModel();
+  if(m==="color"&&running&&!target) setStatus("👆 اضغط على الجسم الذي تريد تتبعه","warn");
+}
+document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+
+/* ===================== الأوامر الصوتية ===================== */
+let rec=null, voiceOn=false, lastVoice="";
+const norm_ar=s=>s.toLowerCase().replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ئ/g,"ي");
+const W_F=["قدام","امام","للامام","تقدم","ادام","forward","ahead"], W_B=["ورا","وراء","خلف","للخلف","رجوع","ارجع","back","reverse"],
+  W_L=["شمال","يسار","لليسار","left"], W_R=["يمين","لليمين","right"], W_S=["وقف","قف","توقف","ستوب","وقوف","stop"],
+  W_UP=["اسرع","سريع","faster"], W_DN=["ابطي","ابطا","بطي","ابطئ","slower","slow"];
+function hasW(t,a){ return a.some(w=>t.includes(norm_ar(w))); }
+function handleVoice(txt){
+  const t=norm_ar(txt);
+  if(hasW(t,W_S)){ voiceCmd="S"; voiceUntil=performance.now()+1500; setStatus("🎤 «"+txt+"» ← توقف","ok"); return; }
+  if(hasW(t,W_UP)||hasW(t,W_DN)){ setSpeed(clamp(S.spd+(hasW(t,W_UP)?1:-1),0,2)); setStatus("🎤 السرعة: "+["بطيئة","عادية","سريعة"][S.spd],"ok"); return; }
+  let ax=0,ay=0;
+  if(hasW(t,W_F)) ay=-1; else if(hasW(t,W_B)) ay=1;
+  if(hasW(t,W_L)) ax=-1; else if(hasW(t,W_R)) ax=1;
+  if(ax||ay){ voiceCmd=axesToCmd(ax,ay); voiceUntil=performance.now()+1500; setStatus("🎤 «"+txt+"» ← "+DIR_ICON[voiceCmd],"ok"); }
+  else setStatus("🎤 لم أفهم: «"+txt+"»","warn");
+}
+function startVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ setStatus("❌ استخدم متصفح Chrome للأوامر الصوتية","bad"); return; }
+  stopVoice();
+  rec=new SR(); rec.lang=$("vlang").value; rec.continuous=true; rec.interimResults=true;
+  rec.onresult=e=>{ const r=e.results[e.results.length-1]; const txt=r[0].transcript.trim();
+    if(txt&&txt!==lastVoice){ lastVoice=txt; handleVoice(txt); } if(r.isFinal) lastVoice=""; };
+  rec.onend=()=>{ if(voiceOn&&S.mode==="voice"){ try{rec.start()}catch{} } };
+  rec.onerror=ev=>{ if(ev.error!=="no-speech"&&ev.error!=="aborted") log("صوت: "+ev.error); };
+  voiceOn=true; try{ rec.start(); setStatus("🎤 أستمع… قل أمرًا","info"); }catch(e){ log("صوت: "+e.message); }
+}
+function stopVoice(){ voiceOn=false; if(rec){ try{rec.stop()}catch{} rec=null; } }
+$("vlang").addEventListener("change",()=>{ if(S.mode==="voice") startVoice(); });
+
+/* ===================== الكاميرا ومكتبة MediaPipe ===================== */
+const vid=$("vid"), cv=$("cv"), ctx=cv.getContext("2d"), stage=$("stage");
+const TV="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const FACE_URL="https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+const HAND_URL="https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+let mp=null, vision=null, face=null, hand=null, running=false, stream=null, lastVT=-1;
+const modelP={};
+const oc=document.createElement("canvas"), octx=oc.getContext("2d",{willReadFrequently:true});
+const mcv=document.createElement("canvas"), mctx=mcv.getContext("2d");
+let target=null;
+async function mk(Cls,url,extra){
+  const o=d=>({baseOptions:{modelAssetPath:url,delegate:d},runningMode:"VIDEO",...extra});
+  try{ return await Cls.createFromOptions(vision,o("GPU")); }catch(e){ return await Cls.createFromOptions(vision,o("CPU")); }
+}
+async function ensureModel(){
+  const m=S.mode; if(m!=="head"&&m!=="hand") return;
+  if((m==="head"&&face)||(m==="hand"&&hand)) return;
+  if(!modelP[m]) modelP[m]=(async()=>{
+    setStatus("⏳ يجري تحميل النموذج (قد يستغرق ثوانيَ في المرة الأولى)…","info");
+    if(!mp){ mp=await import(TV+"/+esm"); vision=await mp.FilesetResolver.forVisionTasks(TV+"/wasm"); }
+    if(m==="head") face=await mk(mp.FaceLandmarker,FACE_URL,{numFaces:1});
+    else hand=await mk(mp.HandLandmarker,HAND_URL,{numHands:1});
+  })();
+  try{ await modelP[m]; if(S.mode===m) setStatus(m==="head"?"🔍 أبحث عن وجهك":"🔍 ضع يدك أمام الكاميرا","info"); }
+  catch(e){ modelP[m]=null; setStatus("❌ فشل التحميل — تأكد من الاتصال بالإنترنت","bad"); log("النموذج: "+e.message); }
+}
+async function startCam(){
+  setStatus("⏳ جارٍ تشغيل الكاميرا…","info");
+  try{
+    const fm=$("camSel").value;
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:fm},width:{ideal:640},height:{ideal:480}},audio:false});
+    vid.srcObject=stream; await vid.play();
+    S.mirrored=(fm==="user"); stage.classList.toggle("flip",S.mirrored);
+    cv.width=vid.videoWidth; cv.height=vid.videoHeight; stage.style.aspectRatio=cv.width+" / "+cv.height;
+    oc.width=160; oc.height=Math.max(1,Math.round(160*cv.height/cv.width)); mcv.width=oc.width; mcv.height=oc.height;
+    $("ph").style.display="none"; running=true; lastVT=-1;
+    $("btnCam").textContent="⏹ أطفئ الكاميرا"; $("btnCal").disabled=false;
+    loop(); await ensureModel();
+    if(S.mode==="color"&&!target) setStatus("👆 اضغط على الجسم الذي تريد تتبعه","warn");
+  }catch(e){ running=false; setStatus("❌ "+e.message,"bad"); log("الكاميرا: "+e.message); }
+}
+function stopCam(){
+  running=false; track.ok=false; if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null; vid.srcObject=null;
+  ctx.clearRect(0,0,cv.width,cv.height); $("ph").style.display=""; $("btnCam").textContent="📷 شغّل الكاميرا"; $("btnCal").disabled=true; setStatus("الكاميرا مطفأة","info");
+}
+$("btnCam").onclick=()=>running?stopCam():startCam();
+$("camSel").addEventListener("change",()=>{ if(running){ stopCam(); startCam(); } });
+$("btnCal").onclick=()=>{ if(lastRaw){ bases[lastRaw.key]={x:lastRaw.x,y:lastRaw.y}; resetShape(); setStatus("🎯 تم تحديد الوسط","ok"); beep(700); } else setStatus("لا يوجد ما يمكن معايرته","warn"); };
+function dot(p,col,r=6){ ctx.beginPath(); ctx.arc(p.x*cv.width,p.y*cv.height,r,0,7); ctx.fillStyle=col; ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle="#fff"; ctx.stroke(); }
+function line(a,b,col){ ctx.beginPath(); ctx.moveTo(a.x*cv.width,a.y*cv.height); ctx.lineTo(b.x*cv.width,b.y*cv.height); ctx.strokeStyle=col; ctx.lineWidth=3; ctx.stroke(); }
+function doHead(now){
+  const res=face.detectForVideo(vid,now), lm=res.faceLandmarks&&res.faceLandmarks[0];
+  if(!lm){ track.ok=false; setStatus("⚠️ لا يوجد وجه — توقف","warn"); return; }
+  const nose=lm[1],L=lm[234],R=lm[454],T=lm[10],C=lm[152];
+  const fw=Math.abs(R.x-L.x)||1e-3, fh=Math.abs(C.y-T.y)||1e-3;
+  const yaw=((L.x+R.x)/2-nose.x)/fw, pitch=(nose.y-T.y)/fh;
+  const roll=Math.atan2(C.x-T.x,C.y-T.y)*180/Math.PI;
+  const tilt=$("headAxis").value==="tilt", key=tilt?"head-tilt":"head-turn";
+  const rx=tilt?roll:yaw;
+  lastRaw={key,x:rx,y:pitch}; track={ok:true,t:now,rx,ry:pitch,key,stop:false};
+  line(T,C,"rgba(91,75,255,.8)"); line(L,R,"rgba(91,75,255,.8)");
+  [nose,L,R,T,C].forEach(p=>dot(p,"#5b4bff"));
+  setStatus("✅ أراك","ok");
+}
+function doHand(now){
+  const res=hand.detectForVideo(vid,now), lm=res.landmarks&&res.landmarks[0];
+  if(!lm){ track.ok=false; setStatus("⚠️ لا توجد يد — توقف","warn"); return; }
+  const conns=mp.HandLandmarker.HAND_CONNECTIONS||[];
+  conns.forEach(c=>line(lm[c.start],lm[c.end],"rgba(91,75,255,.7)"));
+  lm.forEach(p=>dot(p,"#fff",3));
+  const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y); let curled=0;
+  [[8,5],[12,9],[16,13],[20,17]].forEach(([t,m])=>{ if(d(lm[t],lm[0])<d(lm[m],lm[0])*1.3) curled++; });
+  const fist=curled>=3, p=lm[9], rx=S.mirrored?1-p.x:p.x;
+  lastRaw={key:"hand",x:rx,y:p.y}; track={ok:true,t:now,rx,ry:p.y,key:"hand",stop:fist};
+  dot(p,fist?"#ef4a5b":"#18b878",10);
+  setStatus(fist?"✊ قبضة — توقف":"✋ أرى يدك",fist?"bad":"ok");
+}
+function rgb2hsv(r,g,b){
+  r/=255;g/=255;b/=255; const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn; let h=0;
+  if(d){ if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; if(h<0) h+=360; }
+  return {h,s:mx?d/mx:0,v:mx};
+}
+function doColor(now){
+  if(!target){ track.ok=false; return; }
+  const W=oc.width,H=oc.height; octx.drawImage(vid,0,0,W,H);
+  const d=octx.getImageData(0,0,W,H).data, mimg=mctx.createImageData(W,H), md=mimg.data;
+  let n=0,sx=0,sy=0;
+  const useRgb=target.s<0.25, hTol=TOL*0.6, rTol=TOL*2.2;
+  for(let i=0,p=0;i<d.length;i+=4,p++){
+    const r=d[i],g=d[i+1],b=d[i+2]; let ok=false;
+    if(useRgb){ ok=Math.hypot(r-target.r,g-target.g,b-target.b)<rTol; }
+    else{ const c=rgb2hsv(r,g,b); let dh=Math.abs(c.h-target.h); if(dh>180) dh=360-dh; ok=dh<hTol&&c.s>Math.max(0.25,target.s*0.5)&&c.v>0.2; }
+    if(ok){ n++; sx+=p%W; sy+=(p/W)|0; md[i]=22; md[i+1]=168; md[i+2]=112; md[i+3]=150; }
+  }
+  mctx.putImageData(mimg,0,0); ctx.imageSmoothingEnabled=false; ctx.drawImage(mcv,0,0,cv.width,cv.height);
+  if(n<Math.max(25,W*H*0.002)){ track.ok=false; setStatus("⚠️ فُقد الجسم — توقف","warn"); return; }
+  const cx=sx/n/W, cy=sy/n/H, rx=S.mirrored?1-cx:cx;
+  lastRaw={key:"color",x:rx,y:cy}; track={ok:true,t:now,rx,ry:cy,key:"color",stop:false};
+  dot({x:cx,y:cy},"#fff",12); dot({x:cx,y:cy},"#5b4bff",7);
+  setStatus("🎯 أتتبّع الجسم","ok");
+}
+function loop(){
+  if(!running) return;
+  requestAnimationFrame(loop);
+  if(vid.readyState<2||vid.currentTime===lastVT) return; lastVT=vid.currentTime;
+  const now=performance.now(); ctx.clearRect(0,0,cv.width,cv.height);
+  try{
+    if(S.mode==="head"&&face) doHead(now);
+    else if(S.mode==="hand"&&hand) doHand(now);
+    else if(S.mode==="color") doColor(now);
+    else track.ok=false;
+  }catch(e){ track.ok=false; if(!loop.err){ loop.err=1; log("التتبع: "+e.message); } }
+}
+stage.addEventListener("pointerdown",e=>{
+  if(S.mode!=="color"||!running) return;
+  const r=stage.getBoundingClientRect(); let fx=(e.clientX-r.left)/r.width; const fy=(e.clientY-r.top)/r.height;
+  if(S.mirrored) fx=1-fx;
+  const W=oc.width,H=oc.height; octx.drawImage(vid,0,0,W,H);
+  const px=Math.round(fx*W), py=Math.round(fy*H), x0=clamp(px-2,0,W-5), y0=clamp(py-2,0,H-5);
+  const d=octx.getImageData(x0,y0,5,5).data; let R=0,G=0,B=0;
+  for(let i=0;i<d.length;i+=4){ R+=d[i]; G+=d[i+1]; B+=d[i+2]; }
+  R=Math.round(R/25); G=Math.round(G/25); B=Math.round(B/25);
+  const h=rgb2hsv(R,G,B); target={r:R,g:G,b:B,h:h.h,s:h.s,v:h.v};
+  log("لون الهدف: rgb("+R+","+G+","+B+")"); beep(600);
+});
+
+/* ===================== تعليم الاتجاهات (في التطبيق فقط، دون تغيير كود الأردوينو) ===================== */
+const MOVES={F:"⬆️ سارت إلى الأمام",B:"⬇️ سارت إلى الخلف",L:"⬅️ دارت يسارًا",R:"➡️ دارت يمينًا",N:"❌ لم تتحرك"};
+saved.seen=saved.seen||{};   // الحرف المرسل ← ما فعلته السيارة
+function cmdMap(){           // الحركة المطلوبة ← الحرف الذي يُرسل
+  const m={}; ["F","B","L","R"].forEach(c=>{ const v=saved.seen[c]; if(v&&v!=="N") m[v]=c; });
+  return Object.keys(m).length===4?m:null;
+}
+function wire(c){
+  const m=cmdMap(); if(!m||c==="S") return c;
+  if(["F","B","L","R"].every(k=>m[k]===k)) return c;
+  return m[c]||m[c==="G"||c==="I"?"F":"B"];   // المائل يصير أمامًا أو خلفًا
+}
+function renderLearn(){
+  $("learn").innerHTML=["F","B","L","R"].map((c,i)=>`<div class="row"><button class="sm" data-send="${c}">▶ تجربة ${i+1}</button><select data-seen="${c}"><option value="">ماذا فعلت السيارة؟</option>${Object.entries(MOVES).map(([k,v])=>`<option value="${k}"${saved.seen[c]===k?" selected":""}>${v}</option>`).join("")}</select></div>`).join("");
+  const all=Object.values(saved.seen).filter(Boolean), msg=$("learnMsg");
+  if(cmdMap()){ msg.className="msg ok"; msg.textContent="✅ تعلّم التطبيق الاتجاهات. جرّب القيادة."; }
+  else if(all.includes("N")){ msg.className="msg bad"; msg.textContent="يوجد أمر لا يحرّك السيارة أبدًا. أرسل لي أرقام التجارب التي لم تتحرك فيها وما فعلته البقية."; }
+  else if(all.length===4){ msg.className="msg warn"; msg.textContent="تجربتان أعطتا الإجابة نفسها. أعد التجربة وانتبه للفرق."; }
+  else{ msg.className="msg"; msg.textContent=""; }
+}
+$("learn").addEventListener("change",e=>{ const c=e.target.dataset.seen; if(!c) return; saved.seen[c]=e.target.value; persist(); renderLearn(); renderIno(); sendConfig(); if(cmdMap()&&link) mark("cal","تعلّمنا الاتجاهات! 🎓"); });
+$("learn").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-send]"); if(!b||S.testing) return;
+  if(!link){ notify("أيقظ السيارة أولًا (المرحلة الثانية)","warn"); return; }
+  if(S.armed) setArmed(false);
+  S.testing=true;
+  try{ send("V85\nW85\n",true); for(let i=0;i<10;i++){ send(b.dataset.send,true); await sleep(100); } }   // الحرف كما هو، دون ترجمة
+  finally{ send("S",true); S.testing=false; sentV=-1; sentW=-1; sentCmd=""; }
+});
+$("learnReset").onclick=()=>{ saved.seen={}; persist(); renderLearn(); renderIno(); sendConfig(); };
+
+/* ===================== ترتيب الأسلاك (احتمالان) ===================== */
+function orderRev(){ return saved.order===1; }
+function renderOrder(){
+  document.querySelectorAll("[data-order]").forEach(b=>b.style.opacity=(+b.dataset.order===(saved.order||0))?"1":".4");
+  $("ordMsg").className="msg ok"; $("ordMsg").textContent="✅ الترتيب الحالي: "+(orderRev()?"معكوس":"كما أدخلتَها");
+}
+document.querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>{
+  saved.order=+b.dataset.order; saved.seen={}; persist(); renderLearn(); renderOrder(); renderIno(); sendConfig(); if(link) mark("cal","تم ضبط الترتيب! 🔁");
+});
+document.querySelector("[data-try]").onclick=async()=>{
+  if(!link){ $("btMotorMsg").textContent="أيقظ السيارة أولًا."; return; }
+  if(S.armed) setArmed(false);
+  S.testing=true;
+  try{ send("V40\n",true); for(let i=0;i<8;i++){ send(wire("F"),true); await sleep(100); } }
+  finally{ send("S",true); S.testing=false; sentV=-1; sentCmd=""; }
+};
+
+async function motorTest(){
+  const m=$("btMotorMsg");
+  if(!link){ m.textContent="أيقظ السيارة أولًا."; return; }
+  if(!confirm("ارفع السيارة عن الأرض (لتكون العجلات في الهواء) قبل الاختبار. هل تريد المتابعة؟")) return;
+  if(S.armed) setArmed(false);
+  S.testing=true;
+  try{
+    send("V40\nW40\n",true);
+    const steps=[["F","أمام","العجلتان إلى الأمام"],["B","خلف","العجلتان إلى الخلف"],["L","دوران إلى اليسار","اليمنى إلى الأمام واليسرى إلى الخلف"],["R","دوران إلى اليمين","اليسرى إلى الأمام واليمنى إلى الخلف"]];
+    for(const [c,nm,hint] of steps){
+      m.textContent="⏳ "+nm+" — المفترض: "+hint;
+      for(let i=0;i<7;i++){ send(wire(c),true); await sleep(100); }
+      send("S",true); await sleep(600);
+    }
+    m.textContent="✅ انتهى الاختبار. إن كان الأمام معكوسًا فاختر الترتيب الآخر.";
+  }finally{ send("S",true); S.testing=false; sentV=-1; sentW=-1; sentCmd=""; }
+}
+$("btnMotor").onclick=motorTest;
+
+/* ===================== إرسال الإعدادات إلى السيارة ===================== */
+function sendConfig(){
+  if(!link) return;
+  send("C"+CAP+"\nM"+(saved.order||0)+"\n",true);
+  send("K"+moveDigits()+"\nY"+(saved.smart===0?0:1)+"\n",true);
+  sentV=sentW=-1;
+}
+
+/* ===================== التهيئة الأولية ===================== */
+document.querySelectorAll("#speeds button").forEach(b=>b.classList.toggle("on",+b.dataset.s===S.spd));
+setMode("head"); checkPins(); renderOrder(); renderLearn(); renderSmart(); applyPicks(); hud(); connUi("off");
+if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) setStatus("⚠️ تحتاج الكاميرا إلى https أو localhost","warn");
+bootConnect();
+</script>
+</body>
+</html>
