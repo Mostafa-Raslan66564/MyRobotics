@@ -136,13 +136,14 @@
 <section id="L1" class="lvl">
   <div class="card">
     <h2>🧠 المرحلة الأولى: جهّز دماغ السيارة</h2>
-    <div class="hint">تُنجَز هذه المرحلة <b>مرة واحدة فقط</b>. اكتب أرقام الأرجل الأربعة التي وصلتَ بها أسلاك المشغّل الأول، من IN1 إلى IN4 (من 0 إلى 13، أو A0 إلى A5)، وسأتولى تجهيز كل ما عدا ذلك تلقائيًا.</div>
+    <div class="hint">تُنجَز هذه المرحلة <b>مرة واحدة فقط</b>. اكتب أرقام الأرجل الأربعة التي وصلتَ بها أسلاك المشغّل، من IN1 إلى IN4 (من 0 إلى 13، أو A0 إلى A5)، وسأتولى تجهيز كل ما عدا ذلك تلقائيًا.</div>
     <input type="text" id="pins" data-p class="pinsin" value="6 7 8 9" placeholder="6 7 8 9" autocomplete="off">
     <div class="msg" id="pinsMsg"></div>
-    <input type="hidden" id="ndrv" value="2">
+    <div class="row"><label class="hint">كم عدد مشغّلات المحركات لديك؟ <select id="ndrv" data-p><option value="1">1</option><option value="2">2</option></select></label></div>
     <div id="drv2Box">
       <div class="hint" style="margin-top:14px">☝️ هذه أرجل <b>المشغّل الأول</b>. والآن اكتب أرجل <b>المشغّل الثاني</b> (IN1 إلى IN4) — يتصل بكل مشغّل محرّكان (يمين ويسار).</div>
-      <input type="text" id="pins2" data-p class="pinsin" style="font-size:26px" value="A2 A3 A4 A5" placeholder="A2 A3 A4 A5" autocomplete="off">
+      <input type="text" id="pins2" data-p class="pinsin" style="font-size:26px" value="A2 A3 A4 A5" placeholder="فارغ = نفس أرجل الأول" autocomplete="off">
+      <div class="hint">ℹ️ إذا تركتَ خانة المشغّل الثاني <b>فارغة</b> فسيكون على <b>نفس أرجل المشغّل الأول</b> (توصيل على التوازي).</div>
       <div class="msg" id="drvNote"></div>
       <div class="msg" id="drvMsg"></div>
       <div class="hint">إن دار محرّك المشغّل الثاني بعكس الاتجاه المطلوب، بدّل بين IN1 وIN2 (أو بين IN3 وIN4) في الخانة أعلاه. وفي المرحلة الثالثة يتعلّم التطبيق الاتجاهات تلقائيًا للمشغّلين معًا.</div>
@@ -410,7 +411,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showLevel(b.data
 
 /* ===================== الحساسات ===================== */
 function parsePins(t){ return (t.toUpperCase().match(/A[0-5]|\d+/g)||[]).map(x=>x[0]==="A"?14+ +x.slice(1):+x); }
-function raw2(){ return parsePins($("pins2").value); }
+function raw2(){ return $("ndrv").value==="2"?parsePins($("pins2").value):[]; }
 function drv2(){ const r=raw2(), c=cfg(); return (r.length===4&&r.join()!==[c.in1,c.in2,c.in3,c.in4].join())?r:null; }
 const SIDES=["الأمام","الخلف","اليسار","اليمين"];
 function pinNum(id){ const v=$(id).value.trim().toUpperCase(), a=v.match(/^A([0-5])$/), m=v.match(/\d+/); return a?14+ +a[1]:m?+m[0]:-1; }
@@ -429,7 +430,7 @@ function checkSensors(){
   if(d2){ if(new Set(d2).size<4) bad2.push("يوجد رقم مكرر في أرجل المشغّل الثاني.");
     d2.forEach(p=>{ if(p<0||p>19||used.has(p)) bad2.push("الرجل "+pinName(p)+" غير صالحة أو مستعملة."); else used.set(p,"المشغّل الثاني"); }); }
   const dn=$("drvNote"); dn.className="msg "+(d2?"ok":"warn");
-  dn.innerHTML=bad2.length?"":d2?"✅ ممتاز! لكل مشغّل أرجل مستقلة: تحكّم أدق، وتشخيص أسهل وأسرع للأعطال، وحِمل أخفّ على الأرجل وعلى السيارة.":"💡 الأفضل أن تكون أرجل المشغّل الثاني <b>مختلفة</b> عن الأول (مثل A2 A3 A4 A5): يصبح التحكّم أسهل وأسرع وأفضل للسيارة. التوصيل على نفس الأرجل يعمل، لكن كل رجل تحمل ضعف الحِمل.";
+  dn.innerHTML=($("ndrv").value!=="2"||bad2.length)?"":d2?"✅ ممتاز! لكل مشغّل أرجل مستقلة: تحكّم أدق، وتشخيص أسهل وأسرع للأعطال، وحِمل أخفّ على الأرجل وعلى السيارة.":"💡 الأفضل أن تكون أرجل المشغّل الثاني <b>مختلفة</b> عن الأول (مثل A2 A3 A4 A5): يصبح التحكّم أسهل وأسرع وأفضل للسيارة. التوصيل على نفس الأرجل يعمل، لكن كل رجل تحمل ضعف الحِمل.";
   $("drv2Box").classList.toggle("hide",$("ndrv").value!=="2");
   $("drvMsg").className="msg bad"; $("drvMsg").innerHTML=bad2.map(x=>"❌ "+x).join("<br>");
   sn.forEach((x,i)=>{ const on=x.t!==-1||x.e!==-1; $("sns"+i).classList.toggle("hide",!on); if(on){ take(x.t,"Trig "+SIDES[i]); take(x.e,"Echo "+SIDES[i]); } });
@@ -805,8 +806,9 @@ function renderDiagram(){
   const drv=(y,n,pins,sub)=>{ B(560,y,190,110,"#fff","#5b4bff"); T(655,y+26,"مشغّل المحركات "+n); T(655,y+48,"IN1-4: "+pins,12,"#6c7396",600); if(sub) T(655,y+68,sub,11,"#8a5a00",600);
     [0,1].forEach(m=>{ const my=y+8+m*52; B(800,my,90,44,"#edeaff","#8a5bff"); T(845,my+27,"⚙️ محرك "+(n===1?m+1:m+3),12); L(750,my+22,800,my+22,"#8a5bff"); T(775,my+16,"OUT"+(m*2+1)+"/"+(m*2+2),9,"#6c7396",600); }); };
   drv(80,1,[c.in1,c.in2,c.in3,c.in4].map(P).join(" "));
-  drv(250,2,(d2||[c.in1,c.in2,c.in3,c.in4]).map(P).join(" "),d2?"":"(نفس أرجل الأول)");
-  L(500,125,560,125); L(500,295,560,295); L(655,46,655,80,"#ef4a5b"); L(655,190,655,250,"#ef4a5b",1); T(700,224,"12V + GND",11,"#a3202c",600);
+  const two=$("ndrv").value==="2";
+  if(two) drv(250,2,(d2||[c.in1,c.in2,c.in3,c.in4]).map(P).join(" "),d2?"":"(نفس أرجل الأول)");
+  L(500,125,560,125); if(two) L(500,295,560,295); L(655,46,655,80,"#ef4a5b"); if(two){ L(655,190,655,250,"#ef4a5b",1); T(700,224,"12V + GND",11,"#a3202c",600); }
   T(530,115,"إشارات",11,"#5b4bff",600);
   const h=Math.max(430,by+80);
   $("diagram").innerHTML=`<svg viewBox="0 0 910 ${h}" style="min-width:640px;width:100%;direction:ltr;font-family:system-ui,Tahoma,sans-serif">${o.join("")}</svg><div class="hint">الأرضي (GND) مشترك بين الأردوينو والبطارية والمشغّلَين والحساسات. لا تأخذ 5V من المشغّل للأردوينو.</div>`;
@@ -819,7 +821,7 @@ function renderIno(){
     ["المشغّل الأول GND","GND الأردوينو + سالب البطارية"],["المشغّل الأول 12V","موجب البطارية"]];
   sensors().forEach((x,i)=>{ if(x.t>=0) rows.push(["حساس "+SIDES[i]+" (HC-SR04)","Trig → "+pinName(x.t)+" · Echo → "+pinName(x.e)+" · VCC → 5V · GND → GND"]); });
   if(buzzPin()>=0) rows.push(["المنبّه الصوتي (Active Buzzer)","+ → "+pinName(buzzPin())+" · − → GND"]);
-  { const sh=!drv2(), q=drv2()||[c.in1,c.in2,c.in3,c.in4];
+  if($("ndrv").value==="2"){ const sh=!drv2(), q=drv2()||[c.in1,c.in2,c.in3,c.in4];
     q.forEach((p,i)=>rows.push(["المشغّل الثاني IN"+(i+1),pinName(p)+(sh?" (نفس أرجل الأول — توازي)":"")]));
     rows.push(["المشغّل الثاني OUT1/OUT2","المحرك 3 (مثلاً الخلفي الأيسر)"],["المشغّل الثاني OUT3/OUT4","المحرك 4 (مثلاً الخلفي الأيمن)"],
       ["المشغّل الثاني 12V","موجب البطارية نفسها"],["المشغّل الثاني GND","سالب البطارية + GND الأردوينو (أرضي مشترك)"],["تنبيه","لا تأخذ 5V من أي مشغّل للأردوينو"]); }
