@@ -136,14 +136,16 @@
 <section id="L1" class="lvl">
   <div class="card">
     <h2>🧠 المرحلة الأولى: جهّز دماغ السيارة</h2>
-    <div class="hint">تُنجَز هذه المرحلة <b>مرة واحدة فقط</b>. اكتب أرقام الأرجل الأربعة التي وصلتَ بها أسلاك المشغّل، من IN1 إلى IN4 (من 0 إلى 13، أو A0 إلى A5)، وسأتولى تجهيز كل ما عدا ذلك تلقائيًا.</div>
+    <div class="hint">تُنجَز هذه المرحلة <b>مرة واحدة فقط</b>. اكتب أرقام الأرجل الأربعة التي وصلتَ بها أسلاك المشغّل الأول، من IN1 إلى IN4 (من 0 إلى 13، أو A0 إلى A5)، وسأتولى تجهيز كل ما عدا ذلك تلقائيًا.</div>
     <input type="text" id="pins" data-p class="pinsin" value="6 7 8 9" placeholder="6 7 8 9" autocomplete="off">
     <div class="msg" id="pinsMsg"></div>
-    <div class="row"><label class="hint">كم عدد مشغّلات المحركات لديك؟ <select id="ndrv" data-p><option value="1">1</option><option value="2">2</option></select></label></div>
+    <input type="hidden" id="ndrv" value="2">
     <div id="drv2Box">
-      <div class="row"><label class="hint">أرجل المشغّل الثاني (IN1 إلى IN4) <input type="text" id="pins2" data-p style="width:220px;text-align:center;direction:ltr" value="" placeholder="فارغة = نفس أرجل الأول" autocomplete="off"></label></div>
-      <div class="hint">يجب أن يتصل بكل مشغّل محرك يمين ومحرك يسار (مثلاً: واحد للأمام وواحد للخلف). إن وصلتَ مداخل المشغّلَين على نفس الأرجل (IN1 مع IN1 وهكذا) فاترك الخانة فارغة.</div>
+      <div class="hint" style="margin-top:14px">☝️ هذه أرجل <b>المشغّل الأول</b>. والآن اكتب أرجل <b>المشغّل الثاني</b> (IN1 إلى IN4) — يتصل بكل مشغّل محرّكان (يمين ويسار).</div>
+      <input type="text" id="pins2" data-p class="pinsin" style="font-size:26px" value="A2 A3 A4 A5" placeholder="A2 A3 A4 A5" autocomplete="off">
+      <div class="msg" id="drvNote"></div>
       <div class="msg" id="drvMsg"></div>
+      <div class="hint">إن دار محرّك المشغّل الثاني بعكس الاتجاه المطلوب، بدّل بين IN1 وIN2 (أو بين IN3 وIN4) في الخانة أعلاه. وفي المرحلة الثالثة يتعلّم التطبيق الاتجاهات تلقائيًا للمشغّلين معًا.</div>
     </div>
     <div class="hint" style="margin-top:14px">منفذا البلوتوث في الأردوينو. إن لم تغيّرهما يبقيان على الوضع الافتراضي: <b>RX = 0</b> و<b>TX = 1</b>.</div>
     <div class="row">
@@ -160,10 +162,18 @@
       <div class="row sns" id="sns1"><b style="min-width:52px">الخلف</b><label class="hint">Trig <input type="hidden" id="trig1" data-p value="4"><span class="picks" data-pick="trig1"></span></label><label class="hint">Echo <input type="hidden" id="echo1" data-p value="5"><span class="picks" data-pick="echo1"></span></label></div>
       <div class="row sns" id="sns2"><b style="min-width:52px">اليسار</b><label class="hint">Trig <input type="hidden" id="trig2" data-p value="10"><span class="picks" data-pick="trig2"></span></label><label class="hint">Echo <input type="hidden" id="echo2" data-p value="11"><span class="picks" data-pick="echo2"></span></label></div>
       <div class="row sns" id="sns3"><b style="min-width:52px">اليمين</b><label class="hint">Trig <input type="hidden" id="trig3" data-p value="12"><span class="picks" data-pick="trig3"></span></label><label class="hint">Echo <input type="hidden" id="echo3" data-p value="14"><span class="picks" data-pick="echo3"></span></label></div>
-      <div class="row"><label class="hint">رِجْل المنبّه الصوتي <input type="hidden" id="buzz" data-p value="15"><span class="picks" data-pick="buzz"></span></label>
-        <label class="hint">مسافة التنبيه (سم) <input type="text" id="limit" data-p value="30" style="width:60px;text-align:center;direction:ltr"></label></div>
+    <div id="sensOpts">
+      <div class="row"><label class="hint">مسافة التنبيه (سم) <input type="text" id="limit" data-p value="30" style="width:60px;text-align:center;direction:ltr"></label>
+        <label class="hint">هل لديك منبّه صوتي (زمور)؟ <select id="hasBuzz" data-p><option value="0">لا</option><option value="1">نعم</option></select></label></div>
+      <div class="row" id="buzzRow"><label class="hint">رِجْل المنبّه الصوتي <input type="hidden" id="buzz" data-p value="15"><span class="picks" data-pick="buzz"></span></label></div>
+    </div>
     <div class="msg" id="snsMsg"></div>
     <div class="hint">المنفذ المحجوز يظهر باهتًا ولا يمكن اختياره. بعد أي تغيير هنا ارفع الكود من جديد.</div>
+  </div>
+  <div class="card">
+    <h2>🗺️ مخطط التوصيل</h2>
+    <div class="hint">يتغيّر المخطط تلقائيًا مع اختياراتك: الأردوينو، المشغّلان، المحركات، البلوتوث، وكذلك الحساسات والمنبّه إن وُجدت.</div>
+    <div id="diagram" style="overflow-x:auto;margin-top:8px"></div>
   </div>
   <div class="card">
     <div class="steps">
@@ -400,27 +410,31 @@ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showLevel(b.data
 
 /* ===================== الحساسات ===================== */
 function parsePins(t){ return (t.toUpperCase().match(/A[0-5]|\d+/g)||[]).map(x=>x[0]==="A"?14+ +x.slice(1):+x); }
-function raw2(){ return $("ndrv").value==="2"?parsePins($("pins2").value):[]; }
-function drv2(){ const r=raw2(); return r.length===4?r:null; }
+function raw2(){ return parsePins($("pins2").value); }
+function drv2(){ const r=raw2(), c=cfg(); return (r.length===4&&r.join()!==[c.in1,c.in2,c.in3,c.in4].join())?r:null; }
 const SIDES=["الأمام","الخلف","اليسار","اليمين"];
 function pinNum(id){ const v=$(id).value.trim().toUpperCase(), a=v.match(/^A([0-5])$/), m=v.match(/\d+/); return a?14+ +a[1]:m?+m[0]:-1; }
 function sensors(){
   const n=+$("scount").value, on=n===4?[0,1,2,3]:n===2?[0,1]:n===1?[+$("sone").value]:[];
   return [0,1,2,3].map(i=>on.includes(i)?{t:pinNum("trig"+i),e:pinNum("echo"+i)}:{t:-1,e:-1});
 }
-function buzzPin(){ return pinNum("buzz"); }
+function buzzPin(){ return (+$("scount").value>0&&$("hasBuzz").value==="1")?pinNum("buzz"):-1; }
 function limitCm(){ const v=parseInt($("limit").value); return Math.min(80,Math.max(10,v||30)); }
 function sensSig(){ return sensors().map(x=>x.t+"."+x.e).join("_")+"_"+buzzPin()+"_"+limitCm(); }
 function checkSensors(){
   const c=cfg(), sn=sensors(), bad=[], used=new Map([[c.in1,"المحركات"],[c.in2,"المحركات"],[c.in3,"المحركات"],[c.in4,"المحركات"],[c.rx,"البلوتوث"],[c.tx,"البلوتوث"]]);
   const take=(p,who)=>{ if(p<2||p>19) bad.push(who+": رقم الرجل غير صالح."); else if(used.has(p)) bad.push(who+": الرجل "+pinName(p)+" مستعملة لـ"+used.get(p)+"."); else used.set(p,who); };
-  const r2=raw2(), bad2=[];
-  if(r2.length&&r2.length!==4) bad2.push("اكتب أربعة أرقام للمشغّل الثاني، أو اترك الخانة فارغة.");
-  r2.forEach(p=>{ if(p<0||p>19||used.has(p)) bad2.push("الرجل "+pinName(p)+" غير صالحة أو مستعملة."); else used.set(p,"المشغّل الثاني"); });
+  const r2=raw2(), bad2=[], d2=drv2();
+  if(r2.length&&r2.length!==4) bad2.push("اكتب أربعة أرقام للمشغّل الثاني (أو اتركها فارغة للتوصيل على التوازي).");
+  if(d2){ if(new Set(d2).size<4) bad2.push("يوجد رقم مكرر في أرجل المشغّل الثاني.");
+    d2.forEach(p=>{ if(p<0||p>19||used.has(p)) bad2.push("الرجل "+pinName(p)+" غير صالحة أو مستعملة."); else used.set(p,"المشغّل الثاني"); }); }
+  const dn=$("drvNote"); dn.className="msg "+(d2?"ok":"warn");
+  dn.innerHTML=bad2.length?"":d2?"✅ ممتاز! لكل مشغّل أرجل مستقلة: تحكّم أدق، وتشخيص أسهل وأسرع للأعطال، وحِمل أخفّ على الأرجل وعلى السيارة.":"💡 الأفضل أن تكون أرجل المشغّل الثاني <b>مختلفة</b> عن الأول (مثل A2 A3 A4 A5): يصبح التحكّم أسهل وأسرع وأفضل للسيارة. التوصيل على نفس الأرجل يعمل، لكن كل رجل تحمل ضعف الحِمل.";
   $("drv2Box").classList.toggle("hide",$("ndrv").value!=="2");
   $("drvMsg").className="msg bad"; $("drvMsg").innerHTML=bad2.map(x=>"❌ "+x).join("<br>");
   sn.forEach((x,i)=>{ const on=x.t!==-1||x.e!==-1; $("sns"+i).classList.toggle("hide",!on); if(on){ take(x.t,"Trig "+SIDES[i]); take(x.e,"Echo "+SIDES[i]); } });
   $("sone").classList.toggle("hide",$("scount").value!=="1");
+  $("sensOpts").classList.toggle("hide",$("scount").value==="0"); $("buzzRow").classList.toggle("hide",$("hasBuzz").value!=="1");
   if(buzzPin()!==-1) take(buzzPin(),"المنبّه الصوتي");
   const m=$("snsMsg"); m.className="msg bad"; m.innerHTML=bad.map(x=>"❌ "+x).join("<br>");
   return !bad.length;
@@ -430,7 +444,7 @@ function moveChars(){ return [...moveDigits()].map(d=>"'"+"FBLR"[d-1]+"'").join(
 function renderSmart(){ $("btnSmart").textContent=saved.smart===0?"🧠 الوضع الذكي: متوقف (اضغط للتفعيل)":"🧠 الوضع الذكي: مُفعَّل (اضغط للإيقاف)"; }
 function setSmart(v){ saved.smart=v?1:0; persist(); renderSmart(); send("Y"+saved.smart+"\n",true); }
 $("btnSmart").onclick=()=>setSmart(saved.smart===0);
-["ndrv","pins2","scount","sone","buzz","limit",...[0,1,2,3].flatMap(i=>["trig"+i,"echo"+i])].forEach(id=>["input","change"].forEach(ev=>$(id).addEventListener(ev,()=>{ checkSensors(); renderIno(); })));
+["ndrv","pins2","scount","sone","hasBuzz","buzz","limit",...[0,1,2,3].flatMap(i=>["trig"+i,"echo"+i])].forEach(id=>["input","change"].forEach(ev=>$(id).addEventListener(ev,()=>{ checkSensors(); renderIno(); })));
 ["pins","btrx","bttx"].forEach(id=>$(id).addEventListener("input",checkSensors));
 
 /* ===================== قوائم اختيار الأرجل ===================== */
@@ -445,7 +459,8 @@ function pickVals(id){
 function setVals(id,v){ $(id).value=v[0]; saved[id]=$(id).value; persist(); }
 function pickActive(id){
   const m=id.match(/^(trig|echo)(\d)$/); if(m){ const n=$("scount").value, i=+m[2]; return n==="4"||(n==="2"&&i<2)||(n==="1"&&i===+$("sone").value); }
-  return id!=="pins2"||$("ndrv").value==="2";
+  if(id==="buzz") return buzzPin()!==-1;
+  return true;
 }
 function pickWho(id,i){
   const m=id.match(/^(trig|echo)(\d)$/); if(m) return (m[1]==="trig"?"Trig ":"Echo ")+SIDES[+m[2]];
@@ -494,7 +509,7 @@ document.querySelectorAll("[data-pick]").forEach(box=>box.addEventListener("chan
   const id=box.dataset.pick, v=pickVals(id), i=+e.target.dataset.i, nv=e.target.value;
   v[i]=nv; setVals(id,v); applyPicks();
 }));
-["ndrv","scount","sone","pins","pins2"].forEach(id=>$(id).addEventListener("change",applyPicks));
+["ndrv","scount","sone","hasBuzz","pins","pins2"].forEach(id=>$(id).addEventListener("change",applyPicks));
 ["pins","pins2"].forEach(id=>$(id).addEventListener("input",()=>{ drawPicks(); checkSensors(); }));
 
 /* ===================== الإعدادات وكود أردوينو ===================== */
@@ -775,17 +790,40 @@ function checkPins(){
   $("btNote").textContent=c.hw?"الوضع: UART العتادي (Serial) على D0 وD1 — أكثر استقرارًا، لكن يجب فصل سلكَي البلوتوث عند رفع الكود.":"الوضع: SoftwareSerial على "+pinName(c.rx)+" (RX) و"+pinName(c.tx)+" (TX).";
   return !bad.length;
 }
+function renderDiagram(){
+  const c=cfg(), d2=drv2(), sn=sensors().map((x,i)=>({...x,i})).filter(x=>x.t>=0), bz=buzzPin(), o=[], P=pinName;
+  const T=(x,y,t,f=13,col="#1d2140",w=700)=>o.push(`<text x="${x}" y="${y}" text-anchor="middle" font-size="${f}" font-weight="${w}" fill="${col}">${t}</text>`);
+  const B=(x,y,w,h,fill,st)=>o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${fill}" stroke="${st}" stroke-width="2"/>`);
+  const L=(a,b,c2,d,col="#5b4bff",dash)=>o.push(`<line x1="${a}" y1="${b}" x2="${c2}" y2="${d}" stroke="${col}" stroke-width="3"${dash?' stroke-dasharray="6 5"':""}/>`);
+  const sh=sn.length*22+44, by=190+sh+16;
+  B(330,80,170,330,"#eef1ff","#5b4bff"); T(415,108,"Arduino",17); T(415,128,"🧠",20);
+  B(40,80,200,70,"#fff3d6","#ffb020"); T(140,106,"📶 البلوتوث HC-05"); T(140,128,"TXD→"+P(c.rx)+" · RXD→"+P(c.tx),12,"#6c7396",600); L(240,115,330,115,"#ffb020"); 
+  if(sn.length){ B(40,190,200,sh,"#dcf6ec","#18b878"); T(140,214,"📏 حساسات HC-SR04");
+    sn.forEach((x,k)=>T(140,238+k*22,SIDES[x.i]+": Trig "+P(x.t)+" / Echo "+P(x.e),12,"#0b6e4a",600)); L(240,190+sh/2,330,190+sh/2,"#18b878"); }
+  if(bz>=0){ B(40,by,200,56,"#fde6e9","#ef4a5b"); T(140,by+24,"📢 المنبّه الصوتي"); T(140,by+44,"+ → "+P(bz)+" · − → GND",12,"#a3202c",600); L(240,by+28,330,by+28,"#ef4a5b"); }
+  B(560,8,190,38,"#f2f3ff","#6c7396"); T(655,32,"🔋 البطارية 12V");
+  const drv=(y,n,pins,sub)=>{ B(560,y,190,110,"#fff","#5b4bff"); T(655,y+26,"مشغّل المحركات "+n); T(655,y+48,"IN1-4: "+pins,12,"#6c7396",600); if(sub) T(655,y+68,sub,11,"#8a5a00",600);
+    [0,1].forEach(m=>{ const my=y+8+m*52; B(800,my,90,44,"#edeaff","#8a5bff"); T(845,my+27,"⚙️ محرك "+(n===1?m+1:m+3),12); L(750,my+22,800,my+22,"#8a5bff"); T(775,my+16,"OUT"+(m*2+1)+"/"+(m*2+2),9,"#6c7396",600); }); };
+  drv(80,1,[c.in1,c.in2,c.in3,c.in4].map(P).join(" "));
+  drv(250,2,(d2||[c.in1,c.in2,c.in3,c.in4]).map(P).join(" "),d2?"":"(نفس أرجل الأول)");
+  L(500,125,560,125); L(500,295,560,295); L(655,46,655,80,"#ef4a5b"); L(655,190,655,250,"#ef4a5b",1); T(700,224,"12V + GND",11,"#a3202c",600);
+  T(530,115,"إشارات",11,"#5b4bff",600);
+  const h=Math.max(430,by+80);
+  $("diagram").innerHTML=`<svg viewBox="0 0 910 ${h}" style="min-width:640px;width:100%;direction:ltr;font-family:system-ui,Tahoma,sans-serif">${o.join("")}</svg><div class="hint">الأرضي (GND) مشترك بين الأردوينو والبطارية والمشغّلَين والحساسات. لا تأخذ 5V من المشغّل للأردوينو.</div>`;
+}
 function renderIno(){
   const c=cfg(); $("inoCode").textContent=genIno(c); $("btPinsTxt").textContent=pinName(c.rx)+" وَ"+pinName(c.tx);
   const rows=[["البلوتوث VCC","5V"],["البلوتوث GND","GND"],["البلوتوث TXD","D"+c.rx],["البلوتوث RXD","D"+c.tx+" عبر مقسّم جهد (مقاومة 1kΩ ومقاومة 2kΩ)"],
-    ["المشغّل IN1","D"+c.in1],["المشغّل IN2","D"+c.in2],["المشغّل IN3","D"+c.in3],["المشغّل IN4","D"+c.in4],
-    ["المشغّل GND","GND الأردوينو + سالب البطارية"],["المشغّل 12V","موجب البطارية"]];
+    ["المشغّل الأول IN1","D"+c.in1],["المشغّل الأول IN2","D"+c.in2],["المشغّل الأول IN3","D"+c.in3],["المشغّل الأول IN4","D"+c.in4],
+    ["المشغّل الأول OUT1/OUT2","المحرك 1 (مثلاً الأمامي الأيسر)"],["المشغّل الأول OUT3/OUT4","المحرك 2 (مثلاً الأمامي الأيمن)"],
+    ["المشغّل الأول GND","GND الأردوينو + سالب البطارية"],["المشغّل الأول 12V","موجب البطارية"]];
   sensors().forEach((x,i)=>{ if(x.t>=0) rows.push(["حساس "+SIDES[i]+" (HC-SR04)","Trig → "+pinName(x.t)+" · Echo → "+pinName(x.e)+" · VCC → 5V · GND → GND"]); });
   if(buzzPin()>=0) rows.push(["المنبّه الصوتي (Active Buzzer)","+ → "+pinName(buzzPin())+" · − → GND"]);
-  if($("ndrv").value==="2"){ const q=drv2()||[c.in1,c.in2,c.in3,c.in4];
-    q.forEach((p,i)=>rows.push(["المشغّل الثاني IN"+(i+1),pinName(p)]));
-    rows.push(["المشغّل الثاني 12V و GND","البطارية نفسها وأرضي مشترك (ولا تأخذ منه 5V للأردوينو)"]); }
-  $("wiring").innerHTML="<table><tr><th>الطرف</th><th>يُوصَل بـ</th></tr>"+rows.map(r=>`<tr><td>${r[0]}</td><td dir="ltr" style="text-align:start">${r[1]}</td></tr>`).join("")+"</table>";
+  { const sh=!drv2(), q=drv2()||[c.in1,c.in2,c.in3,c.in4];
+    q.forEach((p,i)=>rows.push(["المشغّل الثاني IN"+(i+1),pinName(p)+(sh?" (نفس أرجل الأول — توازي)":"")]));
+    rows.push(["المشغّل الثاني OUT1/OUT2","المحرك 3 (مثلاً الخلفي الأيسر)"],["المشغّل الثاني OUT3/OUT4","المحرك 4 (مثلاً الخلفي الأيمن)"],
+      ["المشغّل الثاني 12V","موجب البطارية نفسها"],["المشغّل الثاني GND","سالب البطارية + GND الأردوينو (أرضي مشترك)"],["تنبيه","لا تأخذ 5V من أي مشغّل للأردوينو"]); }
+  $("wiring").innerHTML="<table><tr><th>الطرف</th><th>يُوصَل بـ</th></tr>"+rows.map(r=>`<tr><td>${r[0]}</td><td dir="ltr" style="text-align:start">${r[1]}</td></tr>`).join("")+"</table>"; renderDiagram();
 }
 ["pins","btrx","bttx"].forEach(id=>$(id).addEventListener("input",()=>{ checkPins(); renderIno(); }));
 $("baud").addEventListener("change",renderIno);
