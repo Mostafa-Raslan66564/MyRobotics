@@ -475,6 +475,15 @@ function usedPins(){
 // عند تفعيل حساس أو مشغّل ثانٍ على رِجْل مشغولة: ننقله تلقائيًا إلى رِجْل فارغة
 function fixClashes(){
   const motor=new Set([...typedPins("pins"),...typedPins("pins2")]), taken=new Set(motor);
+  { // تصحيح زوج البلوتوث المحفوظ: إما RX=0 وTX=1 أو كلتاهما من 2 فما فوق
+    const cc=cfg(), r=cc.rx, t=cc.tx, ok=(r===0&&t===1)||(r>=2&&t>=2&&r!==t);
+    if(!ok){
+      if(r>=2||t>=2){ const keep=r>=2?r:t, id=r>=2?"bttx":"btrx", all=usedPins(); let f="";
+        for(let q=2;q<=19;q++) if(!all.has(String(q))&&!taken.has(String(q))&&q!==keep){ f=String(q); break; }
+        setVals(id,[f]); notify("صحّحتُ رجل البلوتوث تلقائيًا إلى "+pinName(+f)+" فانقل سلكها.","warn"); }
+      else{ setVals("btrx",["0"]); setVals("bttx",["1"]); }
+    }
+  }
   // المشغّل أولًا: إن أخذ المنفذ 0 أو 1 انتقل البلوتوث إلى رِجْلين أخريين
   const usb=motor.has("0")||motor.has("1"), moved=[];
   PICKS.filter(id=>!isGroup(id)&&pickActive(id)).forEach(id=>{
